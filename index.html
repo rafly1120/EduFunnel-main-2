@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4338ca" />
+
+  <title>CampusFlow — Dashboard Perjalanan Calon Mahasiswa</title>
+
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+  <!-- Google Fonts (opsional; ada fallback sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- HALAMAN DAFTAR -->
+  <section id="registerPage" class="auth-page">
+    <div class="auth-hero">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+
+      <div class="auth-brand"><span class="brand-mark">C</span> CampusFlow</div>
+
+      <div class="hero-copy">
+        <h2>Pahami perjalanan calon mahasiswa, dari tertarik sampai resmi kuliah.</h2>
+        <ul class="hero-points">
+          <li><span>1</span> Lihat jumlah di setiap tahap penerimaan</li>
+          <li><span>2</span> Temukan tahap tempat calon mahasiswa berhenti</li>
+          <li><span>3</span> Bandingkan sumber informasi kampus</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <h1>Buat Akun CampusFlow</h1>
+        <p>Daftar untuk membuka dashboard tim penerimaan mahasiswa.</p>
+
+        <form id="registerForm">
+          <label for="registerName">Nama Lengkap</label>
+          <input type="text" id="registerName" placeholder="Contoh: Sari Wulandari" required />
+
+          <label for="registerEmail">Alamat Email</label>
+          <input type="email" id="registerEmail" placeholder="nama@kampus.ac.id" required />
+
+          <label for="registerPassword">Kata Sandi</label>
+          <div class="password-field">
+            <input type="password" id="registerPassword" placeholder="Minimal 6 karakter" required />
+            <button type="button" class="toggle-password" data-target="registerPassword" aria-label="Tampilkan kata sandi">Lihat</button>
+          </div>
+
+          <label for="confirmPassword">Konfirmasi Kata Sandi</label>
+          <div class="password-field">
+            <input type="password" id="confirmPassword" placeholder="Ulangi kata sandi" required />
+            <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Tampilkan kata sandi">Lihat</button>
+          </div>
+
+          <button type="submit" class="auth-button">Buat Akun</button>
+        </form>
+
+        <p class="auth-link">
+          Sudah punya akun?
+          <button id="goToLogin" type="button">Masuk</button>
+        </p>
+      </div>
+      <div class="auth-footer">&copy; 2026 CampusFlow</div>
+    </div>
+  </section>
+
+  <!-- HALAMAN MASUK -->
+  <section id="loginPage" class="auth-page hidden">
+    <div class="auth-hero">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+
+      <div class="auth-brand"><span class="brand-mark">C</span> CampusFlow</div>
+
+      <div class="hero-copy">
+        <h2>Selamat datang kembali, tim penerimaan.</h2>
+        <ul class="hero-points">
+          <li><span>1</span> Tertarik</li>
+          <li><span>2</span> Mendaftar</li>
+          <li><span>3</span> Mengikuti Tes</li>
+          <li><span>4</span> Daftar Ulang</li>
+          <li><span>5</span> Menjadi Mahasiswa</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-icon">C</div>
+
+        <h1>Masuk ke CampusFlow</h1>
+        <p>Pantau perjalanan calon mahasiswa kampus Anda.</p>
+
+        <form id="loginForm">
+          <label for="loginEmail">Alamat Email</label>
+          <input type="email" id="loginEmail" placeholder="nama@kampus.ac.id" required />
+
+          <label for="loginPassword">Kata Sandi</label>
+          <div class="password-field">
+            <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required />
+            <button type="button" class="toggle-password" data-target="loginPassword" aria-label="Tampilkan kata sandi">Lihat</button>
+          </div>
+
+          <button type="submit" class="auth-button">Masuk &rarr;</button>
+        </form>
+
+        <p class="auth-link">
+          Belum punya akun?
+          <button id="goToRegister" type="button">Buat akun</button>
+        </p>
+      </div>
+      <div class="auth-footer">&copy; 2026 CampusFlow</div>
+    </div>
+  </section>
+
+  <!-- HALAMAN DASHBOARD -->
+  <section id="dashboardPage" class="dashboard-page hidden">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-main">
+        <div class="brand">
+          <div class="logo">C</div>
+          <div>
+            <h2>CampusFlow</h2>
+            <p>Penerimaan Mahasiswa</p>
+          </div>
+        </div>
+
+        <nav class="menu" aria-label="Menu utama">
+          <button type="button" class="menu-item active" data-page="overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>Overview</span>
+          </button>
+          <button type="button" class="menu-item" data-page="channel">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span>Channel Analysis</span>
+          </button>
+          <button type="button" class="menu-item" data-page="funnel">
+            <svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>
+            <span>Funnel Depth</span>
+          </button>
+          <button type="button" class="menu-item" data-page="table">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+            <span>Data Tables</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti tema terang atau gelap">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="themeLabel">Mode Gelap</span>
+        </button>
+        <button type="button" class="logout-btn" id="logoutButton">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="dashboard-header">
+        <button type="button" class="hamburger" id="menuToggle" aria-label="Buka menu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+
+        <div class="header-titles">
+          <p class="greeting">Halo, tim penerimaan</p>
+          <h1>CampusFlow</h1>
+        </div>
+
+        <div class="header-actions">
+          <label class="search-box" for="searchInput">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="searchInput" placeholder="Cari sumber informasi..." autocomplete="off" />
+          </label>
+
+          <select id="channelFilter" aria-label="Filter kanal">
+            <option value="all">Semua Kanal</option>
+            <option value="Google Ads">Iklan (Google Ads)</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Twitter/X">Twitter/X</option>
+            <option value="Website">Website</option>
+          </select>
+
+          <select id="dateFilter" aria-label="Periode">
+            <option value="7">7 Hari Terakhir</option>
+            <option value="month">Bulan Ini</option>
+            <option value="year">Tahun Ini</option>
+          </select>
+        </div>
+      </header>
+
+      <section id="app">
+        <!-- Isi dashboard dirender dari js/main.js -->
+      </section>
+    </main>
+  </section>
+
+  <!-- JavaScript -->
+  <script src="js/data_funnel.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/js/input-data.js"></script>
+</body>
+</html>
