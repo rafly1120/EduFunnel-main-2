@@ -1475,7 +1475,6 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
-  if (page === "input") renderInputData();
   currentPage = page;
 
   if (monthlyChart) {
@@ -1487,6 +1486,8 @@ function renderPage(page) {
     sourceChart.destroy();
     sourceChart = null;
   }
+
+  if (page === "input") return;
 
   if (page === "overview") renderOverview();
   if (page === "channel") renderChannelAnalysis();
@@ -2525,3 +2526,38 @@ window.addEventListener("load", async function () {
 
   showRegisterPage();
 });
+
+/* ===== EFEK MODERN: cahaya kartu, ripple tombol, bayangan header, pintasan "/" ===== */
+(function () {
+  document.addEventListener("mousemove", function (e) {
+    const card = e.target.closest && e.target.closest(".card, .summary-card, .channel-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    card.style.setProperty("--my", (e.clientY - r.top) + "px");
+  });
+
+  document.addEventListener("mousedown", function (e) {
+    const btn = e.target.closest && e.target.closest(".auth-button");
+    if (!btn || btn.disabled) return;
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2;
+    const dot = document.createElement("span");
+    dot.className = "ripple";
+    dot.style.cssText = "width:" + size + "px;height:" + size + "px;left:" +
+      (e.clientX - r.left - size / 2) + "px;top:" + (e.clientY - r.top - size / 2) + "px";
+    btn.appendChild(dot);
+    setTimeout(function () { dot.remove(); }, 650);
+  });
+
+  const header = document.querySelector(".dashboard-header");
+  window.addEventListener("scroll", function () {
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+  }, { passive: true });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const search = document.getElementById("searchInput");
+    if (search) { e.preventDefault(); search.focus(); }
+  });
+})();

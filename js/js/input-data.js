@@ -192,4 +192,8 @@
   }
 
   inputMenu.addEventListener("click", showInputPage);
+  inputMenu.addEventListener("click", function () {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarBackdrop").classList.remove("show");
+});
 })();

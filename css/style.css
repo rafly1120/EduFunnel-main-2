@@ -358,3 +358,172 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+/* ===== CAMPUSFLOW 2.0: lapisan tampilan modern ===== */
+:root {
+  --glass: color-mix(in srgb, var(--card) 72%, transparent);
+  --glass-border: color-mix(in srgb, var(--line) 70%, white 30%);
+  --glow: 0 0 0 1px rgba(99, 102, 241, 0.08), 0 14px 44px -14px rgba(79, 70, 229, 0.4);
+}
+[data-theme="dark"] { --glass-border: rgba(255, 255, 255, 0.08); }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 40%, transparent) transparent;
+}
+::selection { background: rgba(99, 102, 241, 0.25); }
+
+/* Latar aurora */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(620px 420px at 88% -5%, rgba(99, 102, 241, 0.2), transparent 60%),
+    radial-gradient(520px 400px at -5% 35%, rgba(20, 184, 166, 0.15), transparent 60%),
+    radial-gradient(540px 440px at 70% 108%, rgba(236, 72, 153, 0.1), transparent 60%);
+}
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(620px 420px at 88% -5%, rgba(99, 102, 241, 0.28), transparent 60%),
+    radial-gradient(520px 400px at -5% 35%, rgba(20, 184, 166, 0.18), transparent 60%),
+    radial-gradient(540px 440px at 70% 108%, rgba(236, 72, 153, 0.16), transparent 60%);
+}
+
+/* Kartu kaca + cahaya mengikuti kursor */
+.card, .summary-card, .channel-card {
+  position: relative; isolation: isolate;
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-border);
+}
+.card::before, .summary-card::before, .channel-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit; opacity: 0; transition: opacity 0.35s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(99, 102, 241, 0.15), transparent 60%);
+}
+.card:hover::before, .summary-card:hover::before, .channel-card:hover::before { opacity: 1; }
+
+.highlight-card { background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #ec4899); border: 0; }
+.insight-card { background: linear-gradient(160deg, #1e1b4b, #4338ca); border: 0; }
+.insight-value { text-shadow: 0 0 32px rgba(252, 211, 77, 0.4); }
+
+/* Judul gradien */
+.page-title h1 {
+  background: linear-gradient(135deg, var(--text) 35%, var(--primary) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* Tombol: kilau + ripple */
+.auth-button { position: relative; overflow: hidden; }
+.auth-button::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform 0.7s var(--ease);
+}
+.auth-button:hover::after { transform: translateX(120%); }
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, 0.35); transform: scale(0);
+  animation: ripple 0.6s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* Batang funnel berkilau */
+.bar-fill { position: relative; overflow: hidden; box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.55); }
+.bar-fill::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-100%); animation: shine 2.8s ease-in-out infinite;
+}
+@keyframes shine { to { transform: translateX(100%); } }
+
+/* Kartu muncul berurutan */
+.summary > *, .channel-grid > * { animation: fadeUp 0.7s var(--ease) backwards; }
+.summary > *:nth-child(1), .channel-grid > *:nth-child(1) { animation-delay: 0.05s; }
+.summary > *:nth-child(2), .channel-grid > *:nth-child(2) { animation-delay: 0.12s; }
+.summary > *:nth-child(3), .channel-grid > *:nth-child(3) { animation-delay: 0.19s; }
+.summary > *:nth-child(4), .channel-grid > *:nth-child(4) { animation-delay: 0.26s; }
+.summary > *:nth-child(5) { animation-delay: 0.33s; }
+.summary > *:nth-child(6) { animation-delay: 0.4s; }
+
+/* Badge, tabel, form */
+.badge::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px;
+  border-radius: 50%; background: currentColor; vertical-align: middle;
+}
+.data-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+.daily-input-form input, .daily-input-form select {
+  border-radius: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.daily-input-form input:focus, .daily-input-form select:focus {
+  outline: 0; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+}
+
+/* Halaman masuk/daftar */
+.auth-card {
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+              linear-gradient(135deg, rgba(99, 102, 241, 0.55), rgba(20, 184, 166, 0.45), rgba(236, 72, 153, 0.4)) border-box;
+  border: 1.5px solid transparent; box-shadow: var(--glow);
+}
+.auth-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
+  mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
+}
+
+/* Desktop: sidebar melayang + header kapsul kaca */
+@media (min-width: 901px) {
+  .sidebar {
+    align-self: flex-start; top: 12px; height: calc(100vh - 24px);
+    margin: 12px 0 12px 12px; border-radius: 26px;
+    box-shadow: 0 20px 50px -20px rgba(30, 27, 75, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .menu-item.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.6), rgba(124, 58, 237, 0.5));
+    box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .dashboard-header {
+    top: 12px; margin: 0 0 24px; padding: 12px 18px; border-radius: 22px;
+    border: 1px solid var(--glass-border); background: var(--glass);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: var(--shadow); transition: box-shadow 0.3s;
+  }
+  .dashboard-header.is-scrolled { box-shadow: var(--shadow-hover); }
+  .search-box, .header-actions select { border-radius: 999px; }
+  .search-box { transition: min-width 0.3s var(--ease), border-color 0.2s, box-shadow 0.2s; }
+  .search-box:focus-within { min-width: 300px; }
+}
+
+/* ===== LATAR KAMPUS MELAYANG (opacity 40%) ===== */
+.campus-bg {
+  position: fixed; inset: 0; z-index: -1;
+  overflow: hidden; pointer-events: none;
+  opacity: 0.4;
+}
+.float-item {
+  position: absolute;
+  width: var(--w, 240px);
+  animation: campusFloat 9s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.float-item svg { display: block; width: 100%; height: auto; }
+
+.pos-tl { --w: 360px; --r: -4deg;  --d: 0s;    top: -40px;    left: -60px; }
+.pos-tr { --w: 220px; --r: 12deg;  --d: -2s;   top: 70px;     right: -30px; animation-duration: 8s; }
+.pos-ml { --w: 190px; --r: -12deg; --d: -4s;   top: 46%;      left: -40px; animation-duration: 11s; }
+.pos-mr { --w: 230px; --r: 8deg;   --d: -6s;   top: 52%;      right: -50px; animation-duration: 10s; }
+.pos-bl { --w: 240px; --r: -6deg;  --d: -3s;   bottom: -10px; left: 4%; animation-duration: 12s; }
+.pos-br { --w: 340px; --r: 3deg;   --d: -5s;   bottom: -50px; right: -40px; }
+
+@keyframes campusFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50%      { transform: translateY(-24px) rotate(calc(var(--r, 0deg) + 3deg)); }
+}
+
+@media (max-width: 720px) {
+  .float-item { width: calc(var(--w) * 0.55); }
+}
