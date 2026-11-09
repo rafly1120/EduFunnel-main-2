@@ -2058,10 +2058,10 @@ function getSmoothChartOptions() {
 
 const CHANNEL_COLORS = {
   "Google Ads": "79, 70, 229",
-  Instagram: "236, 72, 153",
-  "Twitter/X": "14, 165, 233",
-  Website: "16, 185, 129"
-};
+Instagram: "139, 92, 246",
+"Twitter/X": "56, 189, 248",
+Website: "20, 184, 166"
+ };
 
 function getVisibleChannelNames() {
   return getFilteredSources().map(function (source) {
