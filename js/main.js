@@ -2761,6 +2761,20 @@ function renderAssistantDemo() {
 
   paintMessages();
 }
+// Geser titik cahaya kartu mengikuti kursor
+document.addEventListener("pointermove", function (event) {
+  if (event.pointerType === "touch") return;
+
+  const card = event.target.closest(
+    ".summary-card, .channel-card, #app .card:not(.chat-card)"
+  );
+
+  if (!card) return;
+
+  const bounds = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${event.clientX - bounds.left}px`);
+  card.style.setProperty("--my", `${event.clientY - bounds.top}px`);
+});
 
 /* ================= INIT ================= */
 window.addEventListener("load", async function () {

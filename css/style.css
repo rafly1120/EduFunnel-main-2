@@ -768,3 +768,76 @@ body::before {
 .chat-log .bubble {
   white-space: pre-wrap;
 }
+
+/* Kartu dashboard: gerakan halus dan cahaya mengikuti kursor */
+.summary-card,
+.channel-card,
+#app .card:not(.chat-card) {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.summary-card:hover,
+.channel-card:hover {
+  transform: translateY(-3px);
+}
+
+#app .card:not(.chat-card):hover {
+  transform: translateY(-2px);
+}
+
+/* Chat: bedakan pesan pengguna dan asisten, serta pastikan teks terbaca */
+.chat-log .bubble {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg-bot .bubble {
+  color: var(--text);
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.msg-bot .bubble::before {
+  content: "Asisten CampusFlow";
+  display: block;
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.msg-user .bubble {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  border-color: transparent;
+}
+
+.msg-user .bubble::before {
+  content: "Kamu";
+  display: block;
+  margin-bottom: 5px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bubble.typing::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-card,
+  .channel-card,
+  #app .card:not(.chat-card) {
+    transition: none;
+  }
+
+  .summary-card:hover,
+  .channel-card:hover,
+  #app .card:not(.chat-card):hover {
+    transform: none;
+  }
+}
