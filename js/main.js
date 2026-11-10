@@ -24,6 +24,7 @@ const CHANNEL_TRAFFIC_KEYS = {
 
 /* ================= ELEMENTS ================= */
 const registerPage = document.getElementById("registerPage");
+const landingPage = document.getElementById("landingPage");
 const loginPage = document.getElementById("loginPage");
 const dashboardPage = document.getElementById("dashboardPage");
 const app = document.getElementById("app");
@@ -40,19 +41,29 @@ const dateFilter = document.getElementById("dateFilter");
 const searchInput = document.getElementById("searchInput");
 
 /* ================= PAGE SWITCHING ================= */
+function showLandingPage() {
+  landingPage.classList.remove("hidden");
+  registerPage.classList.add("hidden");
+  loginPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
+}
+
 function showRegisterPage() {
+  landingPage.classList.add("hidden");
   registerPage.classList.remove("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
 }
 
 function showLoginPage() {
+  landingPage.classList.add("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.remove("hidden");
   dashboardPage.classList.add("hidden");
 }
 
 function showDashboardPage() {
+  landingPage.classList.add("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.remove("hidden");
@@ -134,6 +145,13 @@ async function getCurrentSupabaseUser() {
 /* ================= AUTH ================= */
 goToLogin.addEventListener("click", showLoginPage);
 goToRegister.addEventListener("click", showRegisterPage);
+document.querySelectorAll("[data-open-login]").forEach(function (button) {
+  button.addEventListener("click", showLoginPage);
+});
+
+document.querySelectorAll("[data-open-register]").forEach(function (button) {
+  button.addEventListener("click", showRegisterPage);
+});
 
 registerForm.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -2776,6 +2794,27 @@ document.addEventListener("pointermove", function (event) {
   card.style.setProperty("--my", `${event.clientY - bounds.top}px`);
 });
 
+
+
+const tiltPreview = document.getElementById("tiltPreview");
+
+if (tiltPreview && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  tiltPreview.addEventListener("pointermove", function (event) {
+    const bounds = tiltPreview.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+    tiltPreview.style.transform =
+      `perspective(1100px) rotateX(${-y * 3}deg) rotateY(${x * 4}deg)`;
+  });
+
+  tiltPreview.addEventListener("pointerleave", function () {
+    tiltPreview.style.transform = "";
+  });
+}
+
+
+
 /* ================= INIT ================= */
 window.addEventListener("load", async function () {
   try {
@@ -2789,5 +2828,5 @@ window.addEventListener("load", async function () {
     console.error("Gagal mengecek session Supabase:", error);
   }
 
-  showRegisterPage();
+  showLandingPage();
 });
