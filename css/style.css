@@ -1033,3 +1033,93 @@ body::before {
   color: rgba(255,255,255,.82); font-size: 11px; font-weight: 700;
 }
 .bubble.typing::before { display: none; }
+
+
+/* Teks kiri lebih naik dan jaraknya lebih rapat */
+.auth-hero {
+  justify-content: flex-start;
+}
+
+.hero-copy {
+  margin-top: clamp(100px, 19vh, 190px);
+}
+
+.hero-points {
+  margin-top: 20px;
+  gap: 10px;
+}
+
+/* Grafik hiasan dengan batang yang bergerak pelan */
+.hero-chart {
+  position: absolute;
+  z-index: 1;
+  right: 34px;
+  bottom: 32px;
+  width: 230px;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 16px;
+  background: rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+}
+
+.hero-chart-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero-chart-title span {
+  color: #99f6e4;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.hero-chart-bars {
+  height: 62px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.3);
+}
+
+.hero-chart-bars i {
+  flex: 1;
+  height: var(--bar);
+  min-height: 12px;
+  border-radius: 5px 5px 1px 1px;
+  background: linear-gradient(180deg, #99f6e4, #67e8f9);
+  transform-origin: bottom;
+  animation: chart-rise 1.8s ease-in-out infinite alternate;
+}
+
+.hero-chart-bars i:nth-child(2) { animation-delay: .15s; }
+.hero-chart-bars i:nth-child(3) { animation-delay: .3s; }
+.hero-chart-bars i:nth-child(4) { animation-delay: .45s; }
+.hero-chart-bars i:nth-child(5) { animation-delay: .6s; }
+.hero-chart-bars i:nth-child(6) { animation-delay: .75s; }
+.hero-chart-bars i:nth-child(7) { animation-delay: .9s; }
+
+.hero-chart-caption {
+  margin-top: 8px;
+  color: rgba(255,255,255,.78);
+  font-size: 10px;
+}
+
+@keyframes chart-rise {
+  from { transform: scaleY(.68); }
+  to { transform: scaleY(1); }
+}
+
+@media (max-width: 900px) {
+  .hero-copy { margin-top: 35px; }
+  .hero-chart { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-chart-bars i { animation: none; }
+}
