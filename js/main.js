@@ -2564,57 +2564,26 @@ function showToast(title, message) {
 }
 
 /* ================= AI ASSISTANT (DEMO, belum terhubung ke AI) ================= */
+/* ================= ASISTEN AI CAMPUSFLOW ================= */
+
+// Tempel URL Production Webhook n8n di sini.
+// Jangan gunakan URL Test atau alamat ngrok sementara.
+const N8N_WEBHOOK_URL =
+  "https://petunia-immersion-gopher.ngrok-free.dev/webhook/campusflow-ai";
+
 let assistantMessages = [];
 
 const ASSISTANT_SUGGESTIONS = [
-  "Berapa total calon mahasiswa tertarik?",
-  "Di tahap mana paling banyak berhenti?",
-  "Sumber informasi mana yang terbaik?",
-  "Berapa tingkat konversi akhir?",
-  "Ringkas perjalanan penerimaan"
+  "Berapa calon mahasiswa yang tertarik?",
+  "Di tahap mana paling banyak yang berhenti?",
+  "Kanal mana yang menghasilkan konversi tertinggi?",
+  "Berapa tingkat konversi penerimaan?",
+  "Ringkas perjalanan calon mahasiswa"
 ];
 
-function getAssistantAnswer(question) {
-  const metrics = getMetricsByRangeAndChannel(currentDateRange, currentChannel);
-
-  if (metrics.sources.length === 0) {
-    return "Belum ada data untuk filter ini. Coba ubah kanal, periode, atau kata pencarian.";
-  }
-
-  const stages = getSummaryStages(metrics.summary);
-  const drop = getHighestDrop(stages);
-  const best = [...metrics.sources].sort(function (a, b) {
-    return Number(b.conversion_rate) - Number(a.conversion_rate);
-  })[0];
-  const period = getDateRangeLabel().toLowerCase();
-  const q = question.toLowerCase();
-  const n = function (value) { return Number(value).toLocaleString("id-ID"); };
-
-  if (/ringkas|rangkum|ikhtisar|perjalanan/.test(q)) {
-    return `Untuk ${period}: ${n(stages[0].count)} tertarik, ${n(stages[1].count)} mendaftar, ${n(stages[2].count)} mengikuti tes, ${n(stages[3].count)} daftar ulang, dan ${n(stages[4].count)} menjadi mahasiswa (konversi ${getTotalConversionRate(metrics)}%). Paling banyak berhenti pada tahap ${drop.label}.`;
-  }
-
-  if (/berhenti|drop|hambat|hilang|rawan/.test(q)) {
-    return `Untuk ${period}, paling banyak calon mahasiswa berhenti pada tahap ${drop.label}: ${drop.percent.toFixed(1)}% atau ${n(drop.value)} orang tidak lanjut.`;
-  }
-
-  if (/sumber|kanal|channel|instagram|website|iklan|terbaik/.test(q)) {
-    return `Untuk ${period}, sumber dengan konversi tertinggi adalah ${channelLabel(best.name)} (${formatConversionRate(best.conversion_rate)}%, ${n(best.pengunjung)} tertarik, ${n(best.berkuliah)} menjadi mahasiswa).`;
-  }
-
-  if (/konversi|persen|rasio/.test(q)) {
-    return `Untuk ${period}, tingkat konversi dari tertarik sampai menjadi mahasiswa adalah ${getTotalConversionRate(metrics)}%.`;
-  }
-
-  if (/tertarik|total|jumlah|pengunjung|berapa/.test(q)) {
-    return `Untuk ${period}, ada ${n(stages[0].count)} calon mahasiswa tertarik dan ${n(stages[1].count)} di antaranya sudah mendaftar.`;
-  }
-
-  return "Saya baru bisa menjawab ringkasan perjalanan, tahap paling banyak berhenti, sumber terbaik, konversi, dan jumlah tertarik. Coba salah satu contoh pertanyaan di bawah.";
-}
-
 function renderAssistantDemo() {
-  const filterText = (currentChannel === "all" ? "Semua kanal" : channelLabel(currentChannel)) +
+  const filterText =
+    (currentChannel === "all" ? "Semua kanal" : channelLabel(currentChannel)) +
     " · " + getDateRangeLabel();
 
   app.innerHTML = `
@@ -2622,17 +2591,17 @@ function renderAssistantDemo() {
 
     <section class="page-title">
       <p>ASISTEN ANALISIS</p>
-      <h1>AI Assistant</h1>
-      <span>Tanya data penerimaan yang sedang tampil. Ini versi demo: jawaban dibuat dari angka di dashboard, belum memakai AI.</span>
+      <h1>Asisten AI CampusFlow</h1>
+      <span>Tanyakan data perjalanan penerimaan mahasiswa berdasarkan filter yang dipilih.</span>
     </section>
 
     <section class="card chat-card">
       <div class="chat-head">
         <div>
-          <h2>CampusFlow Assistant</h2>
-          <p class="label">Menjawab berdasarkan filter: ${filterText}</p>
+          <h2>Asisten Penerimaan</h2>
+          <p class="label">Data saat ini: ${filterText}</p>
         </div>
-        <span class="chat-badge">Demo</span>
+        <span class="chat-badge">AI</span>
       </div>
 
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -2644,8 +2613,14 @@ function renderAssistantDemo() {
       </div>
 
       <form class="chat-form" id="chatForm" autocomplete="off">
-        <label class="sr-only" for="chatInput">Pertanyaan</label>
-        <input id="chatInput" type="text" maxlength="200" placeholder="Tanya tentang data penerimaan..." />
+        <label class="sr-only" for="chatInput">Tulis pertanyaan</label>
+        <input
+          id="chatInput"
+          type="text"
+          maxlength="500"
+          placeholder="Tanyakan tentang data penerimaan..."
+          required
+        />
         <button class="auth-button" type="submit" id="chatSend">Kirim</button>
       </form>
     </section>
@@ -2656,32 +2631,52 @@ function renderAssistantDemo() {
   const input = document.getElementById("chatInput");
   const sendButton = document.getElementById("chatSend");
 
-  function paint() {
+  function paintMessages() {
     log.innerHTML = "";
 
-    [{ role: "bot", text: "Halo! Saya asisten demo CampusFlow. Pilih contoh pertanyaan di bawah atau ketik sendiri." }]
-      .concat(assistantMessages)
-      .forEach(function (message) {
-        const row = document.createElement("div");
-        const bubble = document.createElement("div");
+    const messages = [
+      {
+        role: "bot",
+        text: "Halo! Saya Asisten AI CampusFlow. Saya bisa membantu membaca data penerimaan yang sedang ditampilkan."
+      },
+      ...assistantMessages
+    ];
 
-        row.className = "msg msg-" + message.role;
-        bubble.className = "bubble";
-        bubble.textContent = message.text;
-        row.appendChild(bubble);
-        log.appendChild(row);
-      });
+    messages.forEach(function (message) {
+      const row = document.createElement("div");
+      const bubble = document.createElement("div");
+
+      row.className = "msg msg-" + message.role;
+      bubble.className = "bubble";
+      bubble.textContent = message.text;
+
+      row.appendChild(bubble);
+      log.appendChild(row);
+    });
 
     log.scrollTop = log.scrollHeight;
   }
 
-  function ask(text) {
-    const question = text.trim();
+  async function askAssistant(question) {
+    const cleanQuestion = question.trim();
 
-    if (!question || sendButton.disabled) return;
+    if (!cleanQuestion || sendButton.disabled) return;
 
-    assistantMessages.push({ role: "user", text: question });
-    paint();
+    if (N8N_WEBHOOK_URL === "TEMPEL_URL_WEBHOOK_N8N_DI_SINI") {
+      assistantMessages.push({
+        role: "bot",
+        text: "Asisten belum tersambung. Tempel URL Production Webhook n8n di js/main.js."
+      });
+      paintMessages();
+      return;
+    }
+
+    assistantMessages.push({ role: "user", text: cleanQuestion });
+    paintMessages();
+
+    sendButton.disabled = true;
+    input.disabled = true;
+    sendButton.textContent = "Menunggu...";
 
     const typing = document.createElement("div");
     typing.className = "msg msg-bot";
@@ -2689,31 +2684,83 @@ function renderAssistantDemo() {
     log.appendChild(typing);
     log.scrollTop = log.scrollHeight;
 
-    sendButton.disabled = true;
-    input.disabled = true;
+    try {
+      const metrics = getMetricsByRangeAndChannel(currentDateRange, currentChannel);
 
-    setTimeout(function () {
-      assistantMessages.push({ role: "bot", text: getAssistantAnswer(question) });
+      const payload = {
+        question: cleanQuestion,
+        filter: {
+          kanal: currentChannel === "all" ? "Semua kanal" : channelLabel(currentChannel),
+          periode: getDateRangeLabel()
+        },
+        ringkasan: {
+          tertarik: Number(metrics.summary.total_pengunjung || 0),
+          mendaftar: Number(metrics.summary.total_daftar || 0),
+          mengikutiTes: Number(metrics.summary.total_test || 0),
+          daftarUlang: Number(metrics.summary.total_daftar_ulang || 0),
+          menjadiMahasiswa: Number(metrics.summary.total_berkuliah || 0),
+          tingkatKonversi: Number(metrics.conversion_rate || 0)
+        },
+        dataKanal: (metrics.sources || []).map(function (source) {
+          return {
+            kanal: channelLabel(source.name),
+            tertarik: Number(source.pengunjung || 0),
+            mendaftar: Number(source.daftar || 0),
+            mengikutiTes: Number(source.test || 0),
+            daftarUlang: Number(source.daftar_ulang || 0),
+            menjadiMahasiswa: Number(source.berkuliah || 0),
+            tingkatKonversi: Number(source.conversion_rate || 0)
+          };
+        })
+      };
+
+      const response = await fetch(N8N_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error("Webhook memberikan status " + response.status);
+      }
+
+      const result = await response.json();
+      const answer = result.reply || result.answer || result.output;
+
+      if (!answer) {
+        throw new Error("Jawaban webhook tidak memiliki field reply.");
+      }
+
+      assistantMessages.push({ role: "bot", text: String(answer) });
+    } catch (error) {
+      console.error("Gagal menghubungi asisten n8n:", error);
+      assistantMessages.push({
+        role: "bot",
+        text: "Maaf, asisten belum bisa dihubungi. Periksa URL webhook dan pengaturan n8n."
+      });
+    } finally {
       sendButton.disabled = false;
       input.disabled = false;
-      paint();
-    }, 600);
+      sendButton.textContent = "Kirim";
+      paintMessages();
+      input.focus();
+    }
   }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    const value = input.value;
+    const question = input.value;
     input.value = "";
-    ask(value);
+    askAssistant(question);
   });
 
   document.querySelectorAll("#chatSuggest button").forEach(function (button) {
     button.addEventListener("click", function () {
-      ask(button.textContent);
+      askAssistant(button.textContent);
     });
   });
 
-  paint();
+  paintMessages();
 }
 
 /* ================= INIT ================= */
