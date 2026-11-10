@@ -2714,10 +2714,10 @@ function renderAssistantDemo() {
       };
 
       const response = await fetch(N8N_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+  method: "POST",
+  headers: { "Content-Type": "text/plain;charset=UTF-8" },
+  body: JSON.stringify(payload)
+});
 
       if (!response.ok) {
         throw new Error("Webhook memberikan status " + response.status);
