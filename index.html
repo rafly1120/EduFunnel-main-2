@@ -1,307 +1,323 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4338ca" />
 
   <title>CampusFlowFly — Dashboard Perjalanan Calon Mahasiswa</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
 
-  <!-- Supabase client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-
-  <!-- jsPDF -->
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-
-  <!-- Google Fonts (opsional; ada fallback sans-serif) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- CSS -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="css/style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 </head>
 
 <body>
-
-  <!-- LATAR KAMPUS MELAYANG -->
-<div class="campus-bg" aria-hidden="true">
-  <!-- Gedung kampus (kiri atas) -->
-  <div class="float-item pos-tl">
-    <svg viewBox="0 0 240 200" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M20 90 L120 30 L220 90 Z" fill="#c7d2fe"/>
-      <circle cx="120" cy="68" r="10" fill="#14b8a6"/>
-      <rect x="30" y="90" width="180" height="12" fill="#a5b4fc"/>
-      <rect x="38" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="70" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="102" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="134" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="166" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="198" y="102" width="12" height="58" fill="#e0e7ff"/>
-      <rect x="25" y="160" width="190" height="10" fill="#a5b4fc"/>
-      <rect x="15" y="170" width="210" height="10" fill="#c7d2fe"/>
-      <rect x="5" y="180" width="230" height="10" fill="#e0e7ff"/>
-    </svg>
-  </div>
-
-  <!-- Topi toga (kanan atas) -->
-  <div class="float-item pos-tr">
-    <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M45 82 V120 C45 138 155 138 155 120 V82 L100 104 Z" fill="#a5b4fc"/>
-      <path d="M100 20 L190 60 L100 100 L10 60 Z" fill="#c7d2fe"/>
-      <path d="M178 66 V112"/>
-      <circle cx="178" cy="119" r="6" fill="#f59e0b" stroke="#d97706"/>
-    </svg>
-  </div>
-
-  <!-- Topi toga kecil (kiri tengah) -->
-  <div class="float-item pos-ml">
-    <svg viewBox="0 0 200 160" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M45 82 V120 C45 138 155 138 155 120 V82 L100 104 Z" fill="#99f6e4"/>
-      <path d="M100 20 L190 60 L100 100 L10 60 Z" fill="#ccfbf1"/>
-      <path d="M178 66 V112"/>
-      <circle cx="178" cy="119" r="6" fill="#f59e0b" stroke="#d97706"/>
-    </svg>
-  </div>
-
-  <!-- Tumpukan buku (kanan tengah) -->
-  <div class="float-item pos-mr">
-    <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <rect x="20" y="110" width="160" height="28" rx="5" fill="#a5b4fc"/>
-      <rect x="34" y="80" width="136" height="28" rx="5" fill="#99f6e4" stroke="#0d9488"/>
-      <rect x="26" y="50" width="140" height="28" rx="5" fill="#c7d2fe"/>
-      <path d="M40 124 H160 M50 94 H150 M42 64 H150"/>
-    </svg>
-  </div>
-
-  <!-- Buku (kiri bawah) -->
-  <div class="float-item pos-bl">
-    <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M100 40 C75 22 40 22 15 32 V124 C40 114 75 114 100 132 Z" fill="#c7d2fe"/>
-      <path d="M100 40 C125 22 160 22 185 32 V124 C160 114 125 114 100 132 Z" fill="#e0e7ff"/>
-      <path d="M30 56 C50 50 70 52 88 62 M30 78 C50 72 70 74 88 84 M112 62 C130 52 150 50 170 56 M112 84 C130 74 150 72 170 78"/>
-    </svg>
-  </div>
-
-  <!-- Kampus berkubah (kanan bawah) -->
-  <div class="float-item pos-br">
-    <svg viewBox="0 0 240 180" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M120 8 V34"/>
-      <path d="M120 8 H146 V20 H120" fill="#f59e0b" stroke="#d97706"/>
-      <path d="M62 112 A58 58 0 0 1 178 112 Z" fill="#c7d2fe"/>
-      <rect x="40" y="112" width="160" height="56" fill="#e0e7ff"/>
-      <rect x="56" y="126" width="22" height="26" rx="3" fill="#99f6e4" stroke="#0d9488"/>
-      <rect x="164" y="126" width="22" height="26" rx="3" fill="#99f6e4" stroke="#0d9488"/>
-      <path d="M104 168 V138 A16 16 0 0 1 136 138 V168 Z" fill="#a5b4fc"/>
-      <rect x="28" y="168" width="184" height="10" fill="#c7d2fe"/>
-    </svg>
-  </div>
-</div>
-
-
-<!-- Dashboard -->
-
-<section id="landingPage" class="landing-page">
-  <header class="landing-nav">
-    <a class="landing-brand" href="#landingPage">
-      <span class="landing-logo">C</span>
-      <span>CampusFlow<small>Penerimaan Mahasiswa</small></span>
-    </a>
-
-    <nav class="landing-links" aria-label="Navigasi halaman">
-      <a href="#landingFeatures">Fitur</a>
-      <a href="#landingSteps">Cara Kerja</a>
-      <a href="#landingPreview">Pratinjau</a>
-    </nav>
-
-    <div class="landing-actions">
-      <button type="button" class="landing-login" data-open-login>Masuk</button>
-      <button type="button" class="landing-cta" data-open-register>Mulai Sekarang <span>↗</span></button>
+  <!-- Dekorasi latar -->
+  <div class="campus-bg" aria-hidden="true">
+    <div class="float-item pos-tl">
+      <svg viewBox="0 0 240 200" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 90 L120 30 L220 90 Z" fill="#c7d2fe"/>
+        <circle cx="120" cy="68" r="10" fill="#14b8a6"/>
+        <rect x="30" y="90" width="180" height="12" fill="#a5b4fc"/>
+        <rect x="38" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="70" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="102" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="134" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="166" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="198" y="102" width="12" height="58" fill="#e0e7ff"/>
+        <rect x="25" y="160" width="190" height="10" fill="#a5b4fc"/>
+        <rect x="15" y="170" width="210" height="10" fill="#c7d2fe"/>
+        <rect x="5" y="180" width="230" height="10" fill="#e0e7ff"/>
+      </svg>
     </div>
-  </header>
 
-  <main class="landing-main">
-    <section class="landing-hero">
-      <div class="landing-copy">
-        <span class="landing-eyebrow"><i></i> ANALISIS PENERIMAAN MAHASISWA</span>
-        <h1>Pahami perjalanan calon mahasiswa<span>, dari tertarik hingga kuliah.</span></h1>
-        <p>
-          Lihat tahapan penerimaan, temukan bagian yang perlu diperhatikan,
-          dan bandingkan sumber informasi kampus dalam satu dashboard.
-        </p>
+    <div class="float-item pos-tr">
+      <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M45 82 V120 C45 138 155 138 155 120 V82 L100 104 Z" fill="#a5b4fc"/>
+        <path d="M100 20 L190 60 L100 100 L10 60 Z" fill="#c7d2fe"/>
+        <path d="M178 66 V112"/>
+        <circle cx="178" cy="119" r="6" fill="#f59e0b" stroke="#d97706"/>
+      </svg>
+    </div>
 
-        <div class="landing-hero-actions">
-          <button type="button" class="landing-cta landing-cta-large" data-open-register>
-            Jelajahi CampusFlow <span>↗</span>
-          </button>
-          <a class="landing-secondary" href="#landingPreview">Lihat pratinjau <span>↓</span></a>
-        </div>
+    <div class="float-item pos-ml">
+      <svg viewBox="0 0 200 160" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M45 82 V120 C45 138 155 138 155 120 V82 L100 104 Z" fill="#99f6e4"/>
+        <path d="M100 20 L190 60 L100 100 L10 60 Z" fill="#ccfbf1"/>
+        <path d="M178 66 V112"/>
+        <circle cx="178" cy="119" r="6" fill="#f59e0b" stroke="#d97706"/>
+      </svg>
+    </div>
 
-        <div class="landing-proof">
-          <span class="proof-dot"></span>
-          Pratinjau dashboard menggunakan data simulasi
-        </div>
+    <div class="float-item pos-mr">
+      <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="20" y="110" width="160" height="28" rx="5" fill="#a5b4fc"/>
+        <rect x="34" y="80" width="136" height="28" rx="5" fill="#99f6e4" stroke="#0d9488"/>
+        <rect x="26" y="50" width="140" height="28" rx="5" fill="#c7d2fe"/>
+        <path d="M40 124 H160 M50 94 H150 M42 64 H150"/>
+      </svg>
+    </div>
+
+    <div class="float-item pos-bl">
+      <svg viewBox="0 0 200 160" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M100 40 C75 22 40 22 15 32 V124 C40 114 75 114 100 132 Z" fill="#c7d2fe"/>
+        <path d="M100 40 C125 22 160 22 185 32 V124 C160 114 125 114 100 132 Z" fill="#e0e7ff"/>
+        <path d="M30 56 C50 50 70 52 88 62 M30 78 C50 72 70 74 88 84 M112 62 C130 52 150 50 170 56 M112 84 C130 74 150 72 170 78"/>
+      </svg>
+    </div>
+
+    <div class="float-item pos-br">
+      <svg viewBox="0 0 240 180" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M120 8 V34"/>
+        <path d="M120 8 H146 V20 H120" fill="#f59e0b" stroke="#d97706"/>
+        <path d="M62 112 A58 58 0 0 1 178 112 Z" fill="#c7d2fe"/>
+        <rect x="40" y="112" width="160" height="56" fill="#e0e7ff"/>
+        <rect x="56" y="126" width="22" height="26" rx="3" fill="#99f6e4" stroke="#0d9488"/>
+        <rect x="164" y="126" width="22" height="26" rx="3" fill="#99f6e4" stroke="#0d9488"/>
+        <path d="M104 168 V138 A16 16 0 0 1 136 138 V168 Z" fill="#a5b4fc"/>
+        <rect x="28" y="168" width="184" height="10" fill="#c7d2fe"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Halaman utama sebelum masuk -->
+  <section id="landingPage" class="landing-page">
+    <header class="landing-nav">
+      <a class="landing-brand" href="#landingPage">
+        <span class="landing-logo">C</span>
+        <span>CampusFlow<small>Penerimaan Mahasiswa</small></span>
+      </a>
+
+      <nav class="landing-links" aria-label="Navigasi halaman">
+        <a href="#landingFeatures">Fitur</a>
+        <a href="#landingSteps">Cara Kerja</a>
+        <a href="#landingPreview">Pratinjau</a>
+      </nav>
+
+      <div class="landing-actions">
+        <button type="button" class="landing-login" data-open-login>Masuk</button>
+        <button type="button" class="landing-cta" data-open-register>
+          Mulai Sekarang <span>↗</span>
+        </button>
       </div>
+    </header>
 
-      <div class="landing-visual" id="landingPreview">
-        <div class="landing-glow"></div>
+    <main class="landing-main">
+      <section class="landing-hero">
+        <div class="landing-copy">
+          <span class="landing-eyebrow"><i></i> ANALISIS PENERIMAAN MAHASISWA</span>
+          <h1>
+            Pahami perjalanan calon mahasiswa
+            <span>, dari tertarik hingga kuliah.</span>
+          </h1>
+          <p>
+            Lihat tahapan penerimaan, temukan bagian yang perlu diperhatikan,
+            dan bandingkan sumber informasi kampus dalam satu dashboard.
+          </p>
 
-        <div class="preview-window" id="tiltPreview">
-          <div class="preview-topbar">
-            <div class="preview-dots"><i></i><i></i><i></i></div>
-            <span>CampusFlow / Ringkasan</span>
-            <span class="preview-status">Data simulasi</span>
+          <div class="landing-hero-actions">
+            <button type="button" class="landing-cta landing-cta-large" data-open-register>
+              Jelajahi CampusFlow <span>↗</span>
+            </button>
+            <a class="landing-secondary" href="#landingPreview">
+              Lihat pratinjau <span>↓</span>
+            </a>
           </div>
 
-          <div class="preview-body">
-            <aside class="preview-sidebar">
-              <strong><span>C</span> CampusFlow</strong>
-              <small class="preview-nav-active">▦ &nbsp; Ringkasan</small>
-              <small>⌁ &nbsp; Analisis Kanal</small>
-              <small>▽ &nbsp; Tahapan Penerimaan</small>
-              <small>✦ &nbsp; Asisten AI</small>
-            </aside>
+          <div class="landing-proof">
+            <span class="proof-dot"></span>
+            Pratinjau dashboard menggunakan data simulasi
+          </div>
+        </div>
 
-            <div class="preview-content">
-              <div class="preview-heading">
-                <div>
-                  <small>RINGKASAN PENERIMAAN</small>
-                  <h2>Perjalanan Calon Mahasiswa</h2>
+        <div class="landing-visual" id="landingPreview">
+          <div class="landing-glow"></div>
+
+          <div class="preview-window" id="tiltPreview">
+            <div class="preview-topbar">
+              <div class="preview-dots"><i></i><i></i><i></i></div>
+              <span>CampusFlow / Ringkasan</span>
+              <span class="preview-status">Data simulasi</span>
+            </div>
+
+            <div class="preview-body">
+              <aside class="preview-sidebar">
+                <strong><span>C</span> CampusFlow</strong>
+                <small class="preview-nav-active">▦ &nbsp; Ringkasan</small>
+                <small>⌁ &nbsp; Analisis Kanal</small>
+                <small>▽ &nbsp; Tahapan Penerimaan</small>
+                <small>✦ &nbsp; Asisten AI</small>
+              </aside>
+
+              <div class="preview-content">
+                <div class="preview-heading">
+                  <div>
+                    <small>RINGKASAN PENERIMAAN</small>
+                    <h2>Perjalanan Calon Mahasiswa</h2>
+                  </div>
+                  <span>7 Hari Terakhir⌄</span>
                 </div>
-                <span>7 Hari Terakhir⌄</span>
-              </div>
 
-              <div class="preview-metrics">
-                <article><small>Tertarik</small><strong>593</strong><em>Calon mahasiswa</em></article>
-                <article><small>Mendaftar</small><strong>581</strong><em>97,9% dari tertarik</em></article>
-                <article><small>Menjadi Mahasiswa</small><strong>544</strong><em>Konversi 91,7%</em></article>
-              </div>
-
-              <div class="preview-analysis">
-                <div class="preview-funnel">
-                  <div class="preview-section-title">Tahapan Penerimaan <small>Jumlah calon mahasiswa</small></div>
-                  <div class="funnel-row"><span>Tertarik</span><i><b style="width:100%"></b></i><strong>593</strong></div>
-                  <div class="funnel-row"><span>Mendaftar</span><i><b style="width:88%"></b></i><strong>581</strong></div>
-                  <div class="funnel-row"><span>Mengikuti Tes</span><i><b style="width:76%"></b></i><strong>570</strong></div>
-                  <div class="funnel-row"><span>Daftar Ulang</span><i><b style="width:64%"></b></i><strong>565</strong></div>
-                  <div class="funnel-row"><span>Menjadi Mahasiswa</span><i><b style="width:52%"></b></i><strong>544</strong></div>
+                <div class="preview-metrics">
+                  <article><small>Tertarik</small><strong>593</strong><em>Calon mahasiswa</em></article>
+                  <article><small>Mendaftar</small><strong>581</strong><em>97,9% dari tertarik</em></article>
+                  <article><small>Menjadi Mahasiswa</small><strong>544</strong><em>Konversi 91,7%</em></article>
                 </div>
 
-                <div class="preview-insight">
-                  <span>✦</span>
-                  <small>Temuan utama</small>
-                  <strong>Perjalanan penerimaan terpantau dalam satu tampilan.</strong>
+                <div class="preview-analysis">
+                  <div class="preview-funnel">
+                    <div class="preview-section-title">
+                      Tahapan Penerimaan <small>Jumlah calon mahasiswa</small>
+                    </div>
+                    <div class="funnel-row"><span>Tertarik</span><i><b style="width:100%"></b></i><strong>593</strong></div>
+                    <div class="funnel-row"><span>Mendaftar</span><i><b style="width:88%"></b></i><strong>581</strong></div>
+                    <div class="funnel-row"><span>Mengikuti Tes</span><i><b style="width:76%"></b></i><strong>570</strong></div>
+                    <div class="funnel-row"><span>Daftar Ulang</span><i><b style="width:64%"></b></i><strong>565</strong></div>
+                    <div class="funnel-row"><span>Menjadi Mahasiswa</span><i><b style="width:52%"></b></i><strong>544</strong></div>
+                  </div>
+
+                  <div class="preview-insight">
+                    <span>✦</span>
+                    <small>Temuan utama</small>
+                    <strong>Perjalanan penerimaan terpantau dalam satu tampilan.</strong>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
+          <div class="preview-float preview-float-top">
+            <span>↗</span>
+            <div><strong>Lebih mudah dipantau</strong><small>Semua tahap terlihat</small></div>
+          </div>
+          <div class="preview-float preview-float-bottom">
+            <span>✦</span>
+            <div><strong>Asisten CampusFlow</strong><small>Siap membantu membaca data</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-features" id="landingFeatures">
+        <div class="landing-section-heading">
+          <span>DIRANCANG UNTUK TIM KAMPUS</span>
+          <h2>Dari data penerimaan <em>menjadi gambaran yang jelas.</em></h2>
         </div>
 
-        <div class="preview-float preview-float-top"><span>↗</span><div><strong>Lebih mudah dipantau</strong><small>Semua tahap terlihat</small></div></div>
-        <div class="preview-float preview-float-bottom"><span>✦</span><div><strong>Asisten CampusFlow</strong><small>Siap membantu membaca data</small></div></div>
-      </div>
-    </section>
+        <div class="landing-feature-grid">
+          <article class="landing-feature">
+            <span class="feature-icon">▦</span>
+            <h3>Pantau tahapan</h3>
+            <p>Lihat jumlah calon mahasiswa dari tahap tertarik sampai resmi kuliah.</p>
+          </article>
+          <article class="landing-feature">
+            <span class="feature-icon feature-teal">⌁</span>
+            <h3>Bandingkan kanal</h3>
+            <p>Kenali sumber informasi yang membawa calon mahasiswa ke kampus.</p>
+          </article>
+          <article class="landing-feature">
+            <span class="feature-icon feature-purple">✦</span>
+            <h3>Baca temuan lebih cepat</h3>
+            <p>Gunakan ringkasan dan Asisten AI untuk memahami data yang tersedia.</p>
+          </article>
+        </div>
+      </section>
 
-    <section class="landing-features" id="landingFeatures">
-      <div class="landing-section-heading">
-        <span>DIRANCANG UNTUK TIM KAMPUS</span>
-        <h2>Dari data penerimaan <em>menjadi gambaran yang jelas.</em></h2>
-      </div>
+      <section class="landing-steps" id="landingSteps">
+        <div>
+          <span class="landing-eyebrow">ALUR YANG SEDERHANA</span>
+          <h2>Data masuk. Perjalanan terlihat. Keputusan lebih terarah.</h2>
+        </div>
+        <div class="landing-step-list">
+          <article><b>01</b><div><strong>Masukkan data</strong><small>Catat perkembangan penerimaan mahasiswa.</small></div></article>
+          <article><b>02</b><div><strong>Pantau funnel</strong><small>Bandingkan jumlah pada setiap tahapan.</small></div></article>
+          <article><b>03</b><div><strong>Pahami hasilnya</strong><small>Temukan kanal dan tahapan yang perlu diperhatikan.</small></div></article>
+        </div>
+      </section>
 
-      <div class="landing-feature-grid">
-        <article class="landing-feature">
-          <span class="feature-icon">▦</span>
-          <h3>Pantau tahapan</h3>
-          <p>Lihat jumlah calon mahasiswa dari tahap tertarik sampai resmi kuliah.</p>
-        </article>
-        <article class="landing-feature">
-          <span class="feature-icon feature-teal">⌁</span>
-          <h3>Bandingkan kanal</h3>
-          <p>Kenali sumber informasi yang membawa calon mahasiswa ke kampus.</p>
-        </article>
-        <article class="landing-feature">
-          <span class="feature-icon feature-purple">✦</span>
-          <h3>Baca temuan lebih cepat</h3>
-          <p>Gunakan ringkasan dan Asisten AI untuk memahami data yang tersedia.</p>
-        </article>
-      </div>
-    </section>
+      <section class="landing-bottom-cta">
+        <span>CampusFlow · Penerimaan Mahasiswa</span>
+        <h2>Siap melihat perjalanan penerimaan dengan lebih jelas?</h2>
+        <button type="button" class="landing-cta landing-cta-large" data-open-register>
+          Mulai Sekarang <span>↗</span>
+        </button>
+      </section>
+    </main>
+  </section>
 
-    <section class="landing-steps" id="landingSteps">
-      <div>
-        <span class="landing-eyebrow">ALUR YANG SEDERHANA</span>
-        <h2>Data masuk. Perjalanan terlihat. Keputusan lebih terarah.</h2>
-      </div>
-      <div class="landing-step-list">
-        <article><b>01</b><div><strong>Masukkan data</strong><small>Catat perkembangan penerimaan mahasiswa.</small></div></article>
-        <article><b>02</b><div><strong>Pantau funnel</strong><small>Bandingkan jumlah pada setiap tahapan.</small></div></article>
-        <article><b>03</b><div><strong>Pahami hasilnya</strong><small>Temukan kanal dan tahapan yang perlu diperhatikan.</small></div></article>
-      </div>
-    </section>
-
-    <section class="landing-bottom-cta">
-      <span>CampusFlow · Penerimaan Mahasiswa</span>
-      <h2>Siap melihat perjalanan penerimaan dengan lebih jelas?</h2>
-      <button type="button" class="landing-cta landing-cta-large" data-open-register>
-        Mulai Sekarang <span>↗</span>
-      </button>
-    </section>
-  </main>
-</section>
-
-
-
-
-
-
-  <!-- HALAMAN DAFTAR -->
+  <!-- Halaman daftar -->
   <section id="registerPage" class="auth-page">
     <div class="auth-hero">
       <div class="blob blob-1"></div>
       <div class="blob blob-2"></div>
       <div class="blob blob-3"></div>
 
-      <div class="auth-brand"><span class="brand-mark">C</span> CampusFlowFly</div>
+      <div class="auth-brand">
+        <span class="brand-mark">C</span>
+        <span>CampusFlowFly</span>
+      </div>
 
       <div class="hero-copy">
-        <h2>Pahami perjalanan calon mahasiswa, dari tertarik sampai resmi kuliah.</h2>
+        <p class="hero-eyebrow">ANALISIS PENERIMAAN MAHASISWA</p>
+        <h2>Pahami perjalanan calon mahasiswa.<span>Ambil keputusan lebih jelas.</span></h2>
+
         <ul class="hero-points">
           <li><span>1</span> Lihat jumlah di setiap tahap penerimaan</li>
           <li><span>2</span> Temukan tahap tempat calon mahasiswa berhenti</li>
           <li><span>3</span> Bandingkan sumber informasi kampus</li>
         </ul>
+
+        <div class="hero-chart">
+          <div class="hero-chart-title">
+            <span>Aktivitas penerimaan</span>
+            <span class="chart-badge">FlyCompany</span>
+          </div>
+          <div class="hero-chart-bars" aria-hidden="true">
+            <i style="--bar:38%"></i><i style="--bar:62%"></i>
+            <i style="--bar:48%"></i><i style="--bar:82%"></i>
+            <i style="--bar:68%"></i><i style="--bar:95%"></i>
+            <i style="--bar:73%"></i>
+          </div>
+          <div class="hero-chart-caption">Perjalanan calon mahasiswa</div>
+        </div>
       </div>
     </div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
-        <h1>Buat Akun CampusFlowFly</h1>
+        <div class="auth-icon">C</div>
+        <h1>Buat akun CampusFlowFly</h1>
         <p>Daftar untuk membuka dashboard tim penerimaan mahasiswa.</p>
 
         <form id="registerForm">
-          <label for="registerName">Nama Lengkap</label>
+          <label for="registerName">Nama lengkap</label>
           <input type="text" id="registerName" placeholder="Contoh: Sari Wulandari" required />
 
-          <label for="registerEmail">Alamat Email</label>
+          <label for="registerEmail">Alamat email</label>
           <input type="email" id="registerEmail" placeholder="nama@kampus.ac.id" required />
 
-          <label for="registerPassword">Kata Sandi</label>
+          <label for="registerPassword">Kata sandi</label>
           <div class="password-field">
             <input type="password" id="registerPassword" placeholder="Minimal 6 karakter" required />
             <button type="button" class="toggle-password" data-target="registerPassword" aria-label="Tampilkan kata sandi">Lihat</button>
           </div>
 
-          <label for="confirmPassword">Konfirmasi Kata Sandi</label>
+          <label for="confirmPassword">Konfirmasi kata sandi</label>
           <div class="password-field">
             <input type="password" id="confirmPassword" placeholder="Ulangi kata sandi" required />
             <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Tampilkan kata sandi">Lihat</button>
           </div>
 
-          <button type="submit" class="auth-button">Buat Akun</button>
+          <button type="submit" class="auth-button">Buat akun</button>
         </form>
 
         <p class="auth-link">
@@ -309,58 +325,61 @@
           <button id="goToLogin" type="button">Masuk</button>
         </p>
       </div>
-      <div class="auth-footer">&copy; 2026 CampusFlowRafly1120</div>
+      <div class="auth-footer">&copy; 2026 CampusFlow</div>
     </div>
   </section>
 
-  <!-- HALAMAN MASUK -->
+  <!-- Halaman masuk -->
   <section id="loginPage" class="auth-page hidden">
     <div class="auth-hero">
       <div class="blob blob-1"></div>
       <div class="blob blob-2"></div>
       <div class="blob blob-3"></div>
 
-      <div class="auth-brand"><span class="brand-mark">C</span> CampusFlowFly</div>
+      <div class="auth-brand">
+        <span class="brand-mark">C</span>
+        <span>CampusFlowFly</span>
+      </div>
 
-<div class="hero-copy">
-  <h2>Selamat datang kembali, tim penerimaan.</h2>
-  <ul class="hero-points">
-    <li><span>1</span> Tertarik</li>
-    <li><span>2</span> Mendaftar</li>
-    <li><span>3</span> Mengikuti Tes</li>
-    <li><span>4</span> Daftar Ulang</li>
-    <li><span>5</span> Menjadi Mahasiswa</li>
-  </ul>
-</div>
+      <div class="hero-copy">
+        <p class="hero-eyebrow">ANALISIS PENERIMAAN MAHASISWA</p>
+        <h2>Pahami perjalanan calon mahasiswa.<span>Ambil keputusan lebih jelas.</span></h2>
 
-<!-- Grafik harus di luar hero-copy -->
-<div class="hero-chart" aria-label="Grafik contoh funnel penerimaan">
-  <div class="hero-chart-title">Aktivitas penerimaan <span>CONTOH</span></div>
-  <div class="hero-chart-bars" aria-hidden="true">
-    <i style="--bar: 38%"></i>
-    <i style="--bar: 62%"></i>
-    <i style="--bar: 48%"></i>
-    <i style="--bar: 82%"></i>
-    <i style="--bar: 68%"></i>
-    <i style="--bar: 95%"></i>
-    <i style="--bar: 73%"></i>
-  </div>
-  <div class="hero-chart-caption">Perjalanan calon mahasiswa</div>
-</div>
+        <ul class="hero-points">
+          <li><span>1</span> Tertarik</li>
+          <li><span>2</span> Mendaftar</li>
+          <li><span>3</span> Mengikuti tes</li>
+          <li><span>4</span> Daftar ulang</li>
+          <li><span>5</span> Menjadi mahasiswa</li>
+        </ul>
 
+        <div class="hero-chart">
+          <div class="hero-chart-title">
+            <span>Aktivitas penerimaan</span>
+            <span class="chart-badge">DATA CONTOH</span>
+          </div>
+          <div class="hero-chart-bars" aria-hidden="true">
+            <i style="--bar:38%"></i><i style="--bar:62%"></i>
+            <i style="--bar:48%"></i><i style="--bar:82%"></i>
+            <i style="--bar:68%"></i><i style="--bar:95%"></i>
+            <i style="--bar:73%"></i>
+          </div>
+          <div class="hero-chart-caption">Perjalanan calon mahasiswa</div>
+        </div>
+      </div>
+    </div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
         <div class="auth-icon">C</div>
-
         <h1>Masuk ke CampusFlowFly</h1>
         <p>Pantau perjalanan calon mahasiswa kampus Anda.</p>
 
         <form id="loginForm">
-          <label for="loginEmail">Alamat Email</label>
+          <label for="loginEmail">Alamat email</label>
           <input type="email" id="loginEmail" placeholder="nama@kampus.ac.id" required />
 
-          <label for="loginPassword">Kata Sandi</label>
+          <label for="loginPassword">Kata sandi</label>
           <div class="password-field">
             <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required />
             <button type="button" class="toggle-password" data-target="loginPassword" aria-label="Tampilkan kata sandi">Lihat</button>
@@ -378,59 +397,65 @@
     </div>
   </section>
 
-  <!-- HALAMAN DASHBOARD -->
+  <!-- Dashboard setelah login -->
   <section id="dashboardPage" class="dashboard-page hidden">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-main">
-  <div class="brand">
-    <div class="logo">C</div>
-    <div>
-      <h2>CampusFlow</h2>
-      <p>Penerimaan Mahasiswa</p>
-    </div>
-  </div>
+        <div class="brand">
+          <div class="logo">C</div>
+          <div>
+            <h2>CampusFlow</h2>
+            <p>Penerimaan Mahasiswa</p>
+          </div>
+        </div>
 
-  <nav class="menu" aria-label="Menu utama">
-    <p class="menu-label">Ruang kerja</p>
-    <button type="button" class="menu-item active" data-page="overview">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-      <span>Overview</span>
-    </button>
-    <button type="button" class="menu-item" data-page="channel">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      <span>Channel Analysis</span>
-    </button>
-    <button type="button" class="menu-item" data-page="funnel">
-      <svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>
-      <span>Funnel Depth</span>
-    </button>
-    <button type="button" class="menu-item" data-page="table">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
-      <span>Data Tables</span>
-    </button>
-  </nav>
+        <nav class="menu" aria-label="Menu utama">
+          <p class="menu-label">Ruang kerja</p>
 
-  <nav class="menu menu-secondary" aria-label="Analisis">
-    <p class="menu-label">Analisis</p>
-    <button type="button" class="menu-item" data-page="assistant">
-      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>
-      <span>AI Assistant</span>
-      <em class="menu-tag">Demo</em>
-    </button>
-  </nav>
-</div>
+          <button type="button" class="menu-item active" data-page="overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" class="menu-item" data-page="channel">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span>Channel Analysis</span>
+          </button>
+
+          <button type="button" class="menu-item" data-page="funnel">
+            <svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>
+            <span>Funnel Depth</span>
+          </button>
+
+          <button type="button" class="menu-item" data-page="table">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+            <span>Data Tables</span>
+          </button>
+        </nav>
+
+        <nav class="menu menu-secondary" aria-label="Analisis">
+          <p class="menu-label">Analisis</p>
+          <button type="button" class="menu-item" data-page="assistant">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>
+            <span>AI Assistant</span>
+            <em class="menu-tag">Demo</em>
+          </button>
+        </nav>
+      </div>
 
       <div class="sidebar-bottom">
         <div class="sidebar-note">
-  <strong>Pantau tiap tahap</strong>
-  Temukan hambatan penerimaan lebih cepat.
-</div>
+          <strong>Pantau tiap tahap</strong>
+          Temukan hambatan penerimaan lebih cepat.
+        </div>
+
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti tema terang atau gelap">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <span id="themeLabel">Mode Gelap</span>
         </button>
+
         <button type="button" class="logout-btn" id="logoutButton">
           <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
           <span>Keluar</span>
@@ -472,12 +497,13 @@
       </header>
 
       <section id="app">
-        <!-- Isi dashboard dirender dari js/main.js -->
+        <!-- Dashboard dirender dari js/main.js -->
       </section>
     </main>
   </section>
-<div id="toastRoot" class="toast-root" aria-live="polite"></div>
-  <!-- JavaScript -->
+
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
   <script src="js/data_funnel.js"></script>
   <script src="js/main.js"></script>
   <script src="js/js/input-data.js"></script>
