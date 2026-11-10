@@ -169,10 +169,12 @@ registerForm.addEventListener("submit", async function (event) {
 
     if (data.session) {
       showDashboardPage();
+      showToast("Akun berhasil dibuat", "Selamat datang di CampusFlow.");
       return;
     }
 
     alert("Akun berhasil dibuat. Jika diminta verifikasi email, cek kotak masuk Anda sebelum masuk.");
+    showToast("Akun berhasil dibuat", "Silakan verifikasi email, lalu masuk.");
     showLoginPage();
   } catch (error) {
     console.error("Gagal membuat akun Supabase:", error);
@@ -202,6 +204,7 @@ loginForm.addEventListener("submit", async function (event) {
 
     loginForm.reset();
     showDashboardPage();
+    showToast("Login berhasil", "Selamat datang kembali di CampusFlow.");
   } catch (error) {
     console.error("Gagal login Supabase:", error);
     alert("Email atau kata sandi salah, atau akun belum diverifikasi.");
@@ -1487,7 +1490,13 @@ function renderPage(page) {
     sourceChart = null;
   }
 
+  // Input Data dirender oleh js/js/input-data.js
   if (page === "input") return;
+
+  if (page === "assistant") {
+    renderAssistantDemo();
+    return;
+  }
 
   if (page === "overview") renderOverview();
   if (page === "channel") renderChannelAnalysis();
@@ -2058,10 +2067,10 @@ function getSmoothChartOptions() {
 
 const CHANNEL_COLORS = {
   "Google Ads": "79, 70, 229",
-Instagram: "139, 92, 246",
-"Twitter/X": "56, 189, 248",
-Website: "20, 184, 166"
- };
+  Instagram: "139, 92, 246",
+  "Twitter/X": "56, 189, 248",
+  Website: "20, 184, 166"
+};
 
 function getVisibleChannelNames() {
   return getFilteredSources().map(function (source) {
@@ -2511,6 +2520,202 @@ function setupUIShell() {
 
 setupUIShell();
 
+/* ================= PINTASAN "/" UNTUK PENCARIAN ================= */
+document.addEventListener("keydown", function (event) {
+  if (event.key !== "/" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+
+  const search = document.getElementById("searchInput");
+
+  if (search) {
+    event.preventDefault();
+    search.focus();
+  }
+});
+
+/* ================= TOAST ================= */
+function showToast(title, message) {
+  const root = document.getElementById("toastRoot");
+  if (!root) return;
+
+  root.innerHTML = "";
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.innerHTML =
+    '<span class="toast-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+    '<div class="toast-text"><strong></strong><span></span></div>' +
+    '<button type="button" class="toast-close" aria-label="Tutup notifikasi">&times;</button>' +
+    '<i class="toast-bar"></i>';
+  toast.querySelector("strong").textContent = title;
+  toast.querySelector(".toast-text span").textContent = message;
+  root.appendChild(toast);
+
+  let timer = null;
+
+  function closeToast() {
+    clearTimeout(timer);
+    toast.classList.add("is-leaving");
+    setTimeout(function () { toast.remove(); }, 320);
+  }
+
+  toast.querySelector(".toast-close").addEventListener("click", closeToast);
+  timer = setTimeout(closeToast, 3500);
+}
+
+/* ================= AI ASSISTANT (DEMO, belum terhubung ke AI) ================= */
+let assistantMessages = [];
+
+const ASSISTANT_SUGGESTIONS = [
+  "Berapa total calon mahasiswa tertarik?",
+  "Di tahap mana paling banyak berhenti?",
+  "Sumber informasi mana yang terbaik?",
+  "Berapa tingkat konversi akhir?",
+  "Ringkas perjalanan penerimaan"
+];
+
+function getAssistantAnswer(question) {
+  const metrics = getMetricsByRangeAndChannel(currentDateRange, currentChannel);
+
+  if (metrics.sources.length === 0) {
+    return "Belum ada data untuk filter ini. Coba ubah kanal, periode, atau kata pencarian.";
+  }
+
+  const stages = getSummaryStages(metrics.summary);
+  const drop = getHighestDrop(stages);
+  const best = [...metrics.sources].sort(function (a, b) {
+    return Number(b.conversion_rate) - Number(a.conversion_rate);
+  })[0];
+  const period = getDateRangeLabel().toLowerCase();
+  const q = question.toLowerCase();
+  const n = function (value) { return Number(value).toLocaleString("id-ID"); };
+
+  if (/ringkas|rangkum|ikhtisar|perjalanan/.test(q)) {
+    return `Untuk ${period}: ${n(stages[0].count)} tertarik, ${n(stages[1].count)} mendaftar, ${n(stages[2].count)} mengikuti tes, ${n(stages[3].count)} daftar ulang, dan ${n(stages[4].count)} menjadi mahasiswa (konversi ${getTotalConversionRate(metrics)}%). Paling banyak berhenti pada tahap ${drop.label}.`;
+  }
+
+  if (/berhenti|drop|hambat|hilang|rawan/.test(q)) {
+    return `Untuk ${period}, paling banyak calon mahasiswa berhenti pada tahap ${drop.label}: ${drop.percent.toFixed(1)}% atau ${n(drop.value)} orang tidak lanjut.`;
+  }
+
+  if (/sumber|kanal|channel|instagram|website|iklan|terbaik/.test(q)) {
+    return `Untuk ${period}, sumber dengan konversi tertinggi adalah ${channelLabel(best.name)} (${formatConversionRate(best.conversion_rate)}%, ${n(best.pengunjung)} tertarik, ${n(best.berkuliah)} menjadi mahasiswa).`;
+  }
+
+  if (/konversi|persen|rasio/.test(q)) {
+    return `Untuk ${period}, tingkat konversi dari tertarik sampai menjadi mahasiswa adalah ${getTotalConversionRate(metrics)}%.`;
+  }
+
+  if (/tertarik|total|jumlah|pengunjung|berapa/.test(q)) {
+    return `Untuk ${period}, ada ${n(stages[0].count)} calon mahasiswa tertarik dan ${n(stages[1].count)} di antaranya sudah mendaftar.`;
+  }
+
+  return "Saya baru bisa menjawab ringkasan perjalanan, tahap paling banyak berhenti, sumber terbaik, konversi, dan jumlah tertarik. Coba salah satu contoh pertanyaan di bawah.";
+}
+
+function renderAssistantDemo() {
+  const filterText = (currentChannel === "all" ? "Semua kanal" : channelLabel(currentChannel)) +
+    " · " + getDateRangeLabel();
+
+  app.innerHTML = `
+    ${getDataNoticeMarkup()}
+
+    <section class="page-title">
+      <p>ASISTEN ANALISIS</p>
+      <h1>AI Assistant</h1>
+      <span>Tanya data penerimaan yang sedang tampil. Ini versi demo: jawaban dibuat dari angka di dashboard, belum memakai AI.</span>
+    </section>
+
+    <section class="card chat-card">
+      <div class="chat-head">
+        <div>
+          <h2>CampusFlow Assistant</h2>
+          <p class="label">Menjawab berdasarkan filter: ${filterText}</p>
+        </div>
+        <span class="chat-badge">Demo</span>
+      </div>
+
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+      <div class="chat-suggest" id="chatSuggest">
+        ${ASSISTANT_SUGGESTIONS.map(function (text) {
+          return `<button type="button">${text}</button>`;
+        }).join("")}
+      </div>
+
+      <form class="chat-form" id="chatForm" autocomplete="off">
+        <label class="sr-only" for="chatInput">Pertanyaan</label>
+        <input id="chatInput" type="text" maxlength="200" placeholder="Tanya tentang data penerimaan..." />
+        <button class="auth-button" type="submit" id="chatSend">Kirim</button>
+      </form>
+    </section>
+  `;
+
+  const log = document.getElementById("chatLog");
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("chatInput");
+  const sendButton = document.getElementById("chatSend");
+
+  function paint() {
+    log.innerHTML = "";
+
+    [{ role: "bot", text: "Halo! Saya asisten demo CampusFlow. Pilih contoh pertanyaan di bawah atau ketik sendiri." }]
+      .concat(assistantMessages)
+      .forEach(function (message) {
+        const row = document.createElement("div");
+        const bubble = document.createElement("div");
+
+        row.className = "msg msg-" + message.role;
+        bubble.className = "bubble";
+        bubble.textContent = message.text;
+        row.appendChild(bubble);
+        log.appendChild(row);
+      });
+
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function ask(text) {
+    const question = text.trim();
+
+    if (!question || sendButton.disabled) return;
+
+    assistantMessages.push({ role: "user", text: question });
+    paint();
+
+    const typing = document.createElement("div");
+    typing.className = "msg msg-bot";
+    typing.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i></div>';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+
+    sendButton.disabled = true;
+    input.disabled = true;
+
+    setTimeout(function () {
+      assistantMessages.push({ role: "bot", text: getAssistantAnswer(question) });
+      sendButton.disabled = false;
+      input.disabled = false;
+      paint();
+    }, 600);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    ask(value);
+  });
+
+  document.querySelectorAll("#chatSuggest button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      ask(button.textContent);
+    });
+  });
+
+  paint();
+}
+
 /* ================= INIT ================= */
 window.addEventListener("load", async function () {
   try {
@@ -2526,38 +2731,3 @@ window.addEventListener("load", async function () {
 
   showRegisterPage();
 });
-
-/* ===== EFEK MODERN: cahaya kartu, ripple tombol, bayangan header, pintasan "/" ===== */
-(function () {
-  document.addEventListener("mousemove", function (e) {
-    const card = e.target.closest && e.target.closest(".card, .summary-card, .channel-card");
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-    card.style.setProperty("--my", (e.clientY - r.top) + "px");
-  });
-
-  document.addEventListener("mousedown", function (e) {
-    const btn = e.target.closest && e.target.closest(".auth-button");
-    if (!btn || btn.disabled) return;
-    const r = btn.getBoundingClientRect();
-    const size = Math.max(r.width, r.height) * 2;
-    const dot = document.createElement("span");
-    dot.className = "ripple";
-    dot.style.cssText = "width:" + size + "px;height:" + size + "px;left:" +
-      (e.clientX - r.left - size / 2) + "px;top:" + (e.clientY - r.top - size / 2) + "px";
-    btn.appendChild(dot);
-    setTimeout(function () { dot.remove(); }, 650);
-  });
-
-  const header = document.querySelector(".dashboard-header");
-  window.addEventListener("scroll", function () {
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
-  }, { passive: true });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "/" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-    const search = document.getElementById("searchInput");
-    if (search) { e.preventDefault(); search.focus(); }
-  });
-})();
