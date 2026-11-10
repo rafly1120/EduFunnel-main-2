@@ -2813,7 +2813,19 @@ if (tiltPreview && window.matchMedia("(hover: hover) and (pointer: fine)").match
   });
 }
 
+document.querySelectorAll("[data-back-landing]").forEach((button) => {
+  button.addEventListener("click", () => {
+    showLandingPage();
 
+    const landing = document.getElementById("landingPage");
+    landing.classList.remove("page-enter");
+
+    requestAnimationFrame(() => {
+      landing.classList.add("page-enter");
+      setTimeout(() => landing.classList.remove("page-enter"), 500);
+    });
+  });
+});
 
 /* ================= INIT ================= */
 window.addEventListener("load", async function () {

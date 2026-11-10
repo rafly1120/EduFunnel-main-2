@@ -1238,3 +1238,45 @@ body::before {
     display: block;
   }
 }
+
+.auth-back {
+  width: min(100%, 430px);
+  padding: 8px 0;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth-back:hover {
+  transform: translateX(-3px);
+}
+
+.auth-back {
+  transition: color .2s ease, transform .25s ease, opacity .2s ease;
+}
+
+.auth-back:hover {
+  color: var(--primary-2, #7c3aed);
+  transform: translateX(-4px);
+}
+
+.auth-back:active {
+  transform: translateX(-2px) scale(.98);
+}
+
+.landing-page.page-enter {
+  animation: landing-enter .45s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
