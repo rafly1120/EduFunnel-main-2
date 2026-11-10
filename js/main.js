@@ -2566,8 +2566,7 @@ function showToast(title, message) {
 /* ================= AI ASSISTANT (DEMO, belum terhubung ke AI) ================= */
 /* ================= ASISTEN AI CAMPUSFLOW ================= */
 
-// Tempel URL Production Webhook n8n di sini.
-// Jangan gunakan URL Test atau alamat ngrok sementara.
+// URL Production n8n melalui tunnel ngrok. Terminal ngrok harus tetap aktif.
 const N8N_WEBHOOK_URL =
   "https://petunia-immersion-gopher.ngrok-free.dev/webhook/campusflow-ai";
 
