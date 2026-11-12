@@ -1772,6 +1772,144 @@ body::before {
   .auth-tablet, .auth-phone { transition: none; }
 }
 
+/* Halaman depan: judul di atas perangkat, empat fitur di bawahnya */
+.landing-main {
+  display: block;
+  width: min(1240px, calc(100% - 56px));
+}
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 54px 0 26px;
+}
+.landing-copy {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  text-align: center;
+}
+.landing-copy h1 {
+  max-width: 920px;
+  margin: 18px auto 18px;
+  font-size: clamp(46px, 6.3vw, 78px);
+  line-height: .98;
+  letter-spacing: -.067em;
+  text-wrap: balance;
+}
+.landing-copy h1 span { display: block; }
+.landing-copy > p { max-width: 680px; margin-inline: auto; }
+.landing-hero-actions { justify-content: center; }
+.landing-proof { justify-content: center; }
+.landing-visual {
+  width: min(100%, 990px);
+  margin: 12px auto 0;
+  padding: 24px 20px 82px;
+}
+.device-tablet {
+  width: min(100%, 850px);
+  margin-inline: auto;
+  border-width: 7px;
+  border-radius: 30px;
+}
+.preview-body { min-height: 380px; }
+.responsive-phone {
+  right: 4%;
+  bottom: 32px;
+  width: clamp(128px, 16vw, 176px);
+}
+.landing-features {
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  padding: 48px 0 72px;
+  border-top: 1px solid var(--land-line);
+}
+.landing-section-heading { max-width: 760px; margin: 0 auto 28px; text-align: center; }
+.landing-feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.landing-feature { min-height: 190px; }
+.landing-note-card { max-width: 760px; margin: 24px auto 0; }
+.landing-steps, .landing-bottom-cta { width: min(100%, 1060px); margin-inline: auto; }
+@media (max-width: 900px) {
+  .landing-main { width: min(100% - 40px, 760px); }
+  .landing-hero { padding-top: 42px; }
+  .landing-copy h1 { font-size: clamp(44px, 8vw, 64px); }
+  .landing-visual { padding-inline: 8px; }
+  .device-tablet { width: 100%; }
+  .preview-body { min-height: 350px; }
+  .landing-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-features { padding-top: 38px; }
+}
+@media (max-width: 560px) {
+  .landing-main { width: calc(100% - 28px); }
+  .landing-hero { padding-top: 32px; }
+  .landing-copy h1 { font-size: clamp(39px, 11vw, 52px); line-height: 1.02; }
+  .landing-copy > p { font-size: 14px; }
+  .landing-hero-actions { gap: 14px; }
+  .landing-visual { padding: 18px 0 82px; }
+  .device-tablet { border-width: 4px; border-radius: 19px; }
+  .preview-topbar { height: 34px; }
+  .preview-body { min-height: 0; }
+  .preview-content { padding: 10px; }
+  .preview-metrics { gap: 5px; }
+  .preview-metrics article { padding: 7px 5px; }
+  .preview-metrics strong { font-size: 16px; }
+  .preview-heading h2 { font-size: 12px; }
+  .preview-heading > span { padding: 5px; font-size: 7px; }
+  .preview-analysis { grid-template-columns: 1.1fr .9fr; gap: 6px; }
+  .preview-funnel { padding: 8px; }
+  .preview-insight { display: flex; min-height: 132px; padding: 8px; }
+  .preview-chart-bars { height: 62px; gap: 3px; }
+  .responsive-phone { right: 50%; bottom: -4px; width: 112px; transform: translateX(50%) rotate(2deg); }
+  .responsive-phone:hover { transform: translateX(50%) translateY(-4px); }
+  .phone-screen { min-height: 198px; padding: 9px 8px; }
+  .landing-feature-grid { grid-template-columns: 1fr; gap: 12px; }
+  .landing-feature { min-height: 0; padding: 18px; }
+  .landing-section-heading { text-align: left; }
+  .landing-note-card { margin-top: 16px; }
+  .landing-steps { gap: 20px; }
+}
+
+/* Form tetap di kanan pada desktop/tablet lebar; ditumpuk hanya pada ponsel */
+@media (min-width: 721px) and (max-width: 900px) {}
+  .auth-page { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+/* Pertahankan form di kanan pada layar lebar; susun vertikal hanya di ponsel kecil. */
+@media (min-width: 561px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: stretch;
+  }
+  .auth-hero {
+    min-height: 100vh;
+    padding: 28px 22px;
+    gap: 16px;
+    padding: clamp(22px, 4vw, 64px);
+    gap: 12px;
+  }
+  .hero-copy { margin-top: clamp(28px, 6vh, 58px); }
+  .hero-copy h2 { font-size: clamp(34px, 4.8vw, 46px); }
+  .auth-device-stage { width: 100%; min-height: 235px; }
+  .auth-tablet { width: calc(100% - 28px); }
+  .auth-phone { right: 0; width: 112px; }
+  .auth-wrapper { min-width: 0; padding: 22px 14px; }
+  .auth-card { padding: 26px 22px; }
+  .hero-copy { margin-top: clamp(24px, 5vh, 58px); }
+  .hero-copy h2 { font-size: clamp(30px, 4.4vw, 58px); }
+  .auth-device-stage { width: 100%; min-height: clamp(190px, 27vw, 360px); }
+  .auth-tablet { width: calc(100% - 22px); }
+  .auth-phone { right: 0; width: clamp(84px, 9vw, 148px); }
+  .auth-wrapper { min-width: 0; width: 100%; padding: clamp(16px, 3vw, 56px); }
+  .auth-card { width: min(100%, 500px); padding: clamp(22px, 3vw, 42px); }
+}
+@media (max-width: 720px) {}
+  .auth-page { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 560px) {
+  .auth-page { grid-template-columns: minmax(0, 1fr) !important; }
+  .auth-hero { min-height: auto; }
+  .auth-wrapper { width: 100%; }
+  .auth-wrapper { width: 100%; min-width: 0; }
+}
+
 .auth-back {
   transition: color .2s ease, transform .25s ease, opacity .2s ease;
 }
@@ -1798,4 +1936,138 @@ body::before {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Masuk/daftar: satu kanvas penuh, perangkat di tengah, formulir di bawah. */
+.auth-page {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: clamp(24px, 4vw, 56px) 20px 36px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(105, 91, 239, .12), transparent 34%),
+    radial-gradient(ellipse at 88% 24%, rgba(21, 184, 166, .10), transparent 30%),
+    linear-gradient(145deg, #f7f8ff 0%, #f0efff 55%, #effbff 100%);
+}
+
+.auth-hero {
+  width: min(100%, 1040px);
+  min-height: 0 !important;
+  align-items: center;
+  gap: 0;
+  padding: 0 !important;
+  overflow: visible;
+  color: var(--text, #171a3b);
+  background: transparent !important;
+}
+
+.auth-hero::after { display: none; }
+.auth-brand { align-self: flex-start; color: var(--text, #171a3b); }
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1040px;
+  margin: clamp(20px, 3vh, 34px) auto 0 !important;
+  text-align: center;
+}
+.hero-eyebrow { color: #5d58dc !important; margin-bottom: 10px; }
+.hero-copy h2 {
+  max-width: 760px;
+  color: #171a3b;
+  font-size: clamp(30px, 4vw, 50px) !important;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.hero-copy h2 span {
+  color: transparent;
+  background: linear-gradient(90deg, #5749e8, #328de9, #12a99d);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.auth-device-stage {
+  width: min(100%, 760px) !important;
+  min-height: clamp(220px, 31vw, 350px) !important;
+  margin: clamp(18px, 3vw, 30px) auto 0 !important;
+}
+.auth-tablet { width: min(100%, 650px) !important; }
+.auth-phone { right: clamp(0px, 5vw, 48px); }
+.auth-wrapper {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0 0 !important;
+  gap: 10px;
+}
+.auth-back { margin-inline: auto; text-align: center; }
+.auth-card {
+  width: min(100%, 470px);
+  padding: clamp(24px, 4vw, 38px);
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(118, 130, 208, .18);
+  box-shadow: 0 20px 55px rgba(52, 57, 120, .12);
+  backdrop-filter: blur(16px);
+}
+.auth-footer { text-align: center; }
+
+/* Pastikan hanya satu layar auth yang tampil; .auth-page punya display !important. */
+.auth-page.hidden { display: none !important; }
+.auth-phone {
+  flex: none;
+  width: clamp(112px, 15vw, 168px) !important;
+  min-width: 112px;
+  aspect-ratio: 0.56;
+}
+.auth-phone-screen { min-height: 0; height: 100%; }
+
+@media (max-width: 560px) {
+  .auth-page { padding: 20px 14px 28px; }
+  .auth-brand { align-self: center; }
+  .hero-copy { margin-top: 20px !important; }
+  .hero-copy h2 { font-size: clamp(27px, 8vw, 36px) !important; }
+  .auth-device-stage { width: 100% !important; min-height: 205px !important; }
+  .auth-tablet { width: calc(100% - 12px) !important; }
+  .auth-phone { right: 1%; bottom: 0; width: clamp(76px, 22vw, 94px) !important; min-width: 0; padding: 5px; border-radius: 17px; }
+  .auth-phone-screen { min-height: 0; padding: 19px 6px 7px; border-radius: 12px; }
+  .auth-wrapper { padding-top: 0 !important; }
+}
+
+/* Mockup landing tetap proporsional dan tidak menutupi tablet pada ponsel. */
+@media (max-width: 560px) {
+  .landing-visual { width: 100%; max-width: 100%; padding: 14px 0 54px; }
+  .device-tablet { width: 100%; max-width: 100%; aspect-ratio: 1.45; }
+  .preview-body { min-height: 0; }
+  .responsive-phone {
+    right: 4% !important;
+    bottom: 5px;
+    width: clamp(96px, 26vw, 108px);
+    height: clamp(184px, 50vw, 204px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px 5px 6px;
+    border-radius: 17px;
+    transform: rotate(2deg) !important;
+  }
+  .responsive-phone:hover { transform: translateY(-3px) !important; }
+  .phone-screen {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    padding: 8px 6px 6px;
+    border-radius: 12px;
+  }
+  .phone-kicker { margin-top: 8px; }
+  .phone-stat { gap: 3px; margin-top: 7px; padding: 6px; }
+  .phone-mini-chart { height: 30px; gap: 3px; margin-top: 7px; }
+  .phone-stage { gap: 4px; margin-top: 7px; }
+}
+@media (max-width: 360px) {
+  .landing-visual { padding-bottom: 42px; }
+  .responsive-phone { right: 3% !important; width: 88px; height: 168px; }
+  .auth-device-stage { min-height: 180px !important; }
+  .auth-phone { width: 72px !important; }
 }
