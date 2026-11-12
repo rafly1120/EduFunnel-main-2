@@ -1663,6 +1663,115 @@ body::before {
   transform: translateX(-3px);
 }
 
+/* Mockup interaktif tablet dan ponsel pada halaman masuk/daftar */
+.auth-device-stage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 650px);
+  min-height: 300px;
+  margin-top: 28px;
+  perspective: 1100px;
+}
+.auth-tablet {
+  position: relative;
+  width: min(100%, 570px);
+  padding: 10px 12px 12px;
+  border: 2px solid rgba(255,255,255,.68);
+  border-radius: 23px;
+  background: linear-gradient(145deg, #343550, #17182a);
+  box-shadow: 0 28px 55px rgba(17, 18, 58, .34), inset 0 1px rgba(255,255,255,.25);
+  transform: perspective(1100px) rotateX(var(--device-tilt-y, 0deg)) rotateY(var(--device-tilt-x, 0deg));
+  transition: transform .24s ease-out, box-shadow .25s ease;
+  will-change: transform;
+}
+.auth-device-stage:hover .auth-tablet { box-shadow: 0 35px 66px rgba(17, 18, 58, .4), inset 0 1px rgba(255,255,255,.3); }
+.auth-tablet-camera { width: 5px; height: 5px; margin: -7px auto 5px; border-radius: 50%; background: #777991; }
+.auth-tablet-screen { min-height: 250px; overflow: hidden; border-radius: 14px; color: #252846; background: #f7f8ff; }
+.device-topbar { height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid #e7e9f4; background: rgba(255,255,255,.9); font-size: 8px; }
+.device-topbar strong { display: flex; align-items: center; gap: 5px; color: #252846; }
+.device-topbar strong i, .phone-brand i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; color: #fff; background: linear-gradient(135deg,#14b8a6,#4f46e5); font-style: normal; }
+.device-topbar > span { color: #8a92ac; }
+.device-topbar > b { color: #7c6ce5; letter-spacing: 2px; }
+.device-dashboard { min-height: 210px; display: grid; grid-template-columns: 38px 1fr; }
+.device-sidebar { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 4px; border-right: 1px solid #e7e9f4; color: #8790ad; font-size: 10px; }
+.device-sidebar b:first-child { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #fff; background: #5c54df; }
+.device-main { padding: 14px 16px; }
+.device-main > small { color: #655bd8; font-size: 7px; font-weight: 800; letter-spacing: .1em; }
+.device-main h3 { margin: 3px 0 11px; color: #202342; font-size: 13px; }
+.device-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.device-metrics div { display: grid; gap: 4px; padding: 8px 9px; border: 1px solid #e6e9f4; border-radius: 9px; background: #fff; }
+.device-metrics span { color: #77809d; font-size: 7px; }
+.device-metrics b { color: #242746; font-size: 15px; }
+.device-funnel { display: grid; gap: 7px; margin-top: 10px; padding: 10px; border: 1px solid #e6e9f4; border-radius: 9px; background: #fff; }
+.device-funnel > strong { margin-bottom: 1px; color: #313552; font-size: 8px; }
+.device-funnel > div { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; color: #7b849e; font-size: 7px; }
+.device-funnel i, .phone-progress i { display: block; height: 5px; overflow: hidden; border-radius: 8px; background: #e9ebf7; }
+.device-funnel i b, .phone-progress i b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#5a50df,#17b8a6); }
+.auth-tablet-home { width: 32px; height: 3px; margin: 5px auto 0; border-radius: 4px; background: rgba(255,255,255,.5); }
+.auth-phone {
+  position: absolute;
+  z-index: 3;
+  right: 4%;
+  bottom: -5px;
+  width: 148px;
+  padding: 7px;
+  border: 2px solid rgba(255,255,255,.72);
+  border-radius: 24px;
+  background: linear-gradient(145deg,#393a58,#17182a);
+  box-shadow: 0 20px 42px rgba(17,18,58,.38);
+  transform: rotate(5deg) translateY(0);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+}
+.auth-device-stage:hover .auth-phone { transform: rotate(0) translateY(-8px); box-shadow: 0 28px 50px rgba(17,18,58,.42); }
+.auth-phone-screen { position: relative; min-height: 242px; overflow: hidden; padding: 23px 10px 10px; border-radius: 17px; color: #252846; background: #f8f9ff; }
+.phone-notch { position: absolute; top: 6px; left: 50%; width: 38px; height: 7px; border-radius: 8px; background: #292b42; transform: translateX(-50%); }
+.phone-brand { display: flex; align-items: center; gap: 5px; color: #2c3051; font-size: 8px; font-weight: 800; }
+.phone-brand span { margin-left: auto; color: #929ab2; letter-spacing: 1px; }
+.auth-phone-screen > small { display: block; margin-top: 16px; color: #665bd9; font-size: 6px; font-weight: 800; letter-spacing: .08em; }
+.auth-phone-screen h3 { margin: 4px 0 10px; color: #292d4d; font-size: 11px; }
+.phone-total { display: grid; gap: 4px; padding: 10px; border: 1px solid #e4e8f4; border-radius: 11px; background: #fff; }
+.phone-total span { color: #737d9b; font-size: 7px; }
+.phone-total strong { color: #252849; font-size: 22px; line-height: 1; }
+.phone-total em { color: #0f9f8d; font-size: 6px; font-style: normal; }
+.phone-progress { display: grid; gap: 7px; margin-top: 10px; padding: 9px; border: 1px solid #e4e8f4; border-radius: 10px; background: #fff; }
+.phone-progress > span { color: #333754; font-size: 7px; font-weight: 800; }
+.phone-progress small { color: #8790a8; font-size: 6px; }
+.phone-progress i b { width: 72%; }
+.phone-bottom-nav { display: flex; justify-content: space-around; margin-top: 12px; padding-top: 9px; border-top: 1px solid #e7e9f4; color: #6359db; font-size: 11px; }
+@media (max-width: 900px) {
+  .auth-device-stage { width: min(100%, 620px); min-height: 260px; margin-top: 20px; }
+  .auth-tablet { width: min(100%, 520px); }
+  .auth-tablet-screen { min-height: 225px; }
+  .device-dashboard { min-height: 185px; }
+  .auth-phone { right: 2%; width: 130px; }
+  .auth-phone-screen { min-height: 218px; }
+}
+@media (max-width: 560px) {
+  .auth-device-stage { min-height: 220px; margin-top: 16px; }
+  .auth-tablet { width: calc(100% - 36px); padding: 7px 8px 9px; border-radius: 17px; }
+  .auth-tablet-screen { min-height: 194px; border-radius: 11px; }
+  .device-topbar { height: 27px; padding-inline: 8px; font-size: 6px; }
+  .device-dashboard { min-height: 162px; grid-template-columns: 27px 1fr; }
+  .device-sidebar { gap: 10px; padding: 9px 3px; font-size: 8px; }
+  .device-sidebar b:first-child { width: 19px; height: 19px; }
+  .device-main { padding: 10px 8px; }
+  .device-main h3 { margin-bottom: 7px; font-size: 10px; }
+  .device-metrics { gap: 4px; }
+  .device-metrics div { gap: 3px; padding: 6px 5px; }
+  .device-metrics span { font-size: 5px; }
+  .device-metrics b { font-size: 11px; }
+  .device-funnel { gap: 5px; margin-top: 7px; padding: 7px; }
+  .device-funnel > div { grid-template-columns: 58px 1fr; gap: 5px; font-size: 6px; }
+  .auth-phone { right: 0; bottom: -4px; width: 112px; padding: 5px; border-radius: 19px; }
+  .auth-phone-screen { min-height: 190px; padding: 20px 7px 8px; border-radius: 14px; }
+  .phone-total { padding: 7px; }
+  .phone-total strong { font-size: 18px; }
+  .phone-progress { gap: 5px; margin-top: 7px; padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-tablet, .auth-phone { transition: none; }
+}
+
 .auth-back {
   transition: color .2s ease, transform .25s ease, opacity .2s ease;
 }

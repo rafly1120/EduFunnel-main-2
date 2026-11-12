@@ -2813,6 +2813,23 @@ if (tiltPreview && window.matchMedia("(hover: hover) and (pointer: fine)").match
   });
 }
 
+document.querySelectorAll(".auth-device-stage").forEach(function (stage) {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  stage.addEventListener("pointermove", function (event) {
+    const bounds = stage.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    stage.style.setProperty("--device-tilt-x", `${x * 3}deg`);
+    stage.style.setProperty("--device-tilt-y", `${-y * 2}deg`);
+  });
+
+  stage.addEventListener("pointerleave", function () {
+    stage.style.removeProperty("--device-tilt-x");
+    stage.style.removeProperty("--device-tilt-y");
+  });
+});
+
 document.querySelectorAll("[data-back-landing]").forEach((button) => {
   button.addEventListener("click", () => {
     showLandingPage();
