@@ -645,6 +645,10 @@ body::before {
 
 /* Halaman Input Data */
 .input-card { max-width: 880px; }
+.csv-import-card { display: grid; gap: 12px; margin-top: 18px; }
+.csv-import-card h2 { margin: 0; font-size: 20px; }
+.csv-import-card input[type="file"] { max-width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+.csv-import-card .auth-button { width: auto; justify-self: start; }
 .input-card > h2 { font-size: 20px; }
 .daily-input-form {
   gap: 16px 18px; margin: 24px 0 18px; padding: 22px;

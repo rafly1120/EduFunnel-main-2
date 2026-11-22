@@ -87,6 +87,15 @@
           <button class="auth-button" type="submit">Simpan Data</button>
         </form>
 
+        <section class="csv-import-card">
+          <h2>Impor data CSV</h2>
+          <p class="label">Kolom: date, channel, pengunjung, daftar, test, daftar_ulang, berkuliah.</p>
+          <label for="csvFile">Pilih file CSV</label>
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <p id="csvStatus" class="input-status" role="status" aria-live="polite"></p>
+          <button id="csvUploadButton" class="auth-button" type="button">Unggah CSV</button>
+        </section>
+
         <p class="label">
           Hanya Admin yang dapat menambah atau memperbarui data harian.
         </p>
@@ -195,6 +204,90 @@
       } finally {
         setButtonLoading(button, false);
       }
+    });
+
+    const csvFile = document.getElementById("csvFile");
+    const csvStatus = document.getElementById("csvStatus");
+    const csvButton = document.getElementById("csvUploadButton");
+    csvButton.addEventListener("click", () => {
+      if (window.niskalaUserRole !== "admin") {
+        csvStatus.textContent = "Hanya Admin yang dapat mengimpor data.";
+        csvStatus.dataset.state = "error";
+        return;
+      }
+      if (!csvFile.files.length) {
+        csvStatus.textContent = "Pilih file CSV terlebih dahulu.";
+        csvStatus.dataset.state = "error";
+        return;
+      }
+      if (!window.Papa) {
+        csvStatus.textContent = "Parser CSV belum termuat. Muat ulang halaman.";
+        csvStatus.dataset.state = "error";
+        return;
+      }
+
+      csvButton.disabled = true;
+      csvStatus.textContent = "Membaca file CSV...";
+      Papa.parse(csvFile.files[0], {
+        header: true,
+        skipEmptyLines: true,
+        transformHeader: header => header.trim(),
+        complete: async result => {
+          try {
+            if (result.errors.length) throw new Error("Format CSV tidak valid.");
+            const columns = ["date", "channel", "pengunjung", "daftar", "test", "daftar_ulang", "berkuliah"];
+            const missing = columns.filter(column => !(column in (result.data[0] || {})));
+            if (missing.length) throw new Error("Kolom tidak ditemukan: " + missing.join(", "));
+
+            const rows = result.data.map((row, index) => {
+              const item = {
+                date: String(row.date || "").trim(), channel: String(row.channel || "").trim(),
+                pengunjung: Number(row.pengunjung), daftar: Number(row.daftar), test: Number(row.test),
+                daftar_ulang: Number(row.daftar_ulang), berkuliah: Number(row.berkuliah)
+              };
+              const rawCounts = [row.pengunjung, row.daftar, row.test, row.daftar_ulang, row.berkuliah];
+              const values = [item.pengunjung, item.daftar, item.test, item.daftar_ulang, item.berkuliah];
+              const parsedDate = new Date(item.date + "T00:00:00Z");
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
+                  Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== item.date ||
+                  !item.channel || rawCounts.some(value => String(value || "").trim() === "") ||
+                  values.some(value => !Number.isInteger(value) || value < 0) ||
+                  !values.every((value, i) => i === 0 || values[i - 1] >= value)) {
+                throw new Error("Periksa tanggal, kanal, atau jumlah pada baris " + (index + 2) + ".");
+              }
+              return item;
+            });
+            if (!rows.length) throw new Error("CSV tidak berisi data.");
+            const rowKeys = rows.map(row => row.date + "|" + row.channel);
+            if (new Set(rowKeys).size !== rowKeys.length) {
+              throw new Error("Ada tanggal dan kanal yang duplikat di CSV. Gabungkan menjadi satu baris.");
+            }
+
+            const client = createSupabaseClient();
+            const { data: authData, error: authError } = await client.auth.getUser();
+            if (authError || !authData.user) throw new Error("Masuk ke akun Niskala terlebih dahulu.");
+            csvStatus.textContent = "Mengunggah " + rows.length + " baris...";
+            const { error } = await client.from("daily_channel_traffic")
+              .upsert(rows, { onConflict: "date,channel" });
+            if (error) throw error;
+
+            appData = await fetchSupabaseData();
+            csvStatus.textContent = rows.length + " baris berhasil diimpor.";
+            csvStatus.dataset.state = "success";
+          } catch (error) {
+            console.error("Impor CSV gagal:", error);
+            csvStatus.textContent = error.message || "CSV gagal diimpor.";
+            csvStatus.dataset.state = "error";
+          } finally {
+            csvButton.disabled = false;
+          }
+        },
+        error: () => {
+          csvStatus.textContent = "File CSV gagal dibaca.";
+          csvStatus.dataset.state = "error";
+          csvButton.disabled = false;
+        }
+      });
     });
   }
 
