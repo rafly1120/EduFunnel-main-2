@@ -6,11 +6,13 @@
   inputMenu.type = "button";
   inputMenu.className = "menu-item";
   inputMenu.dataset.page = "input";
+  inputMenu.dataset.role = "admin";
+  inputMenu.classList.add("admin-only", "hidden");
   inputMenu.innerHTML = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 5v14M5 12h14"/>
     </svg>
-    <span>Input Data</span>
+    <span>Kelola Data</span>
   `;
   menu.appendChild(inputMenu);
 
@@ -22,6 +24,7 @@
   }
 
   function showInputPage() {
+    if (window.niskalaUserRole !== "admin") return;
     document.querySelectorAll(".menu-item").forEach(button => {
       button.classList.toggle("active", button === inputMenu);
     });
@@ -85,7 +88,7 @@
         </form>
 
         <p class="label">
-          Mode demo: semua akun yang sudah login bisa mengubah data.
+          Hanya Admin yang dapat menambah atau memperbarui data harian.
         </p>
       </section>
     `;
@@ -161,11 +164,15 @@
       try {
         setButtonLoading(button, true, "Menyimpan...");
 
+        if (window.niskalaUserRole !== "admin") {
+          throw new Error("Akses ditolak. Hanya Admin yang dapat mengelola data.");
+        }
+
         const client = createSupabaseClient();
         const { data: authData, error: authError } = await client.auth.getUser();
 
         if (authError || !authData.user) {
-          throw new Error("Masuk ke akun CampusFlow terlebih dahulu.");
+          throw new Error("Masuk ke akun Niskala terlebih dahulu.");
         }
 
         const { error } = await client
@@ -180,7 +187,7 @@
         status.textContent = "Data berhasil disimpan ke Supabase.";
         status.dataset.state = "success";
         hint.textContent =
-          "Data tersimpan. Buka Overview untuk melihat angka terbaru.";
+          "Data tersimpan. Buka Ringkasan untuk melihat angka terbaru.";
       } catch (error) {
         console.error("Gagal menyimpan data:", error);
         status.textContent = error.message || "Data gagal disimpan.";

@@ -1,5 +1,5 @@
 /* =====================================================
-   CampusFlow — Dashboard Perjalanan Calon Mahasiswa
+   Niskala — Dashboard Perjalanan Calon Mahasiswa
    Warna: indigo (kepercayaan), teal (pertumbuhan), amber (perhatian)
    ===================================================== */
 
@@ -801,7 +801,7 @@ body::before {
 }
 
 .msg-bot .bubble::before {
-  content: "Asisten CampusFlow";
+  content: "Asisten Niskala";
   display: block;
   margin-bottom: 5px;
   color: var(--primary);
@@ -842,7 +842,7 @@ body::before {
   }
 }
 
-/* ===== Halaman pembuka CampusFlow ===== */
+/* ===== Halaman pembuka Niskala ===== */
 .landing-page {
   --land-ink: #171a3b;
   --land-muted: #65708f;
@@ -1014,7 +1014,7 @@ body::before {
   .preview-window, .preview-float, .landing-feature { transition: none; animation: none; }
 }
 
-/* ===== Penyegaran halaman depan: minimal, terang, khas CampusFlow ===== */
+/* ===== Penyegaran halaman depan: minimal, terang, khas Niskala ===== */
 .landing-page {
   --land-ink: #17191f;
   --land-muted: #68717d;
@@ -1431,7 +1431,7 @@ body::before {
   box-shadow: 0 4px 16px rgba(28, 33, 77, .06);
 }
 .msg-bot .bubble::before {
-  content: "Asisten CampusFlow"; display: block; margin-bottom: 5px;
+  content: "Asisten Niskala"; display: block; margin-bottom: 5px;
   color: var(--primary); font-size: 11px; font-weight: 700;
 }
 .msg-user .bubble {
@@ -2071,3 +2071,14 @@ body::before {
   .auth-device-stage { min-height: 180px !important; }
   .auth-phone { width: 72px !important; }
 }
+
+
+/* Identitas Niskala dan label peran */
+.brand-mark svg, .auth-icon svg, .logo svg, .landing-logo svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 2; fill: none; }
+.brand-symbol { display: grid !important; place-items: center; flex: 0 0 auto; width: 18px; height: 18px; margin: 0 !important; border-radius: 5px; color: #fff !important; background: linear-gradient(135deg, #14b8a6, #4f46e5) !important; }
+.brand-symbol svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.8; fill: none; }
+.brand-mark svg, .auth-icon svg, .logo svg, .landing-logo svg { stroke: #fff; }
+.role-badge { display: inline-flex; margin-top: 5px; padding: 3px 10px; border-radius: 999px; color: var(--primary); background: var(--soft); font-size: 11px; font-weight: 800; }
+.user-role-select { min-width: 105px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.secondary-button { padding: 8px 13px; border-radius: 10px; color: var(--primary); background: var(--soft); font-size: 13px; font-weight: 700; }
+.secondary-button:disabled, .user-role-select:disabled { opacity: .55; cursor: not-allowed; }

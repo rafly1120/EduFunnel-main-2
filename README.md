@@ -1,7 +1,8 @@
-# CampusFlow
+# Niskala
 
-CampusFlow adalah dashboard untuk staf penerimaan kampus melihat perjalanan calon mahasiswa:
+Niskala adalah dashboard untuk staf penerimaan kampus melihat perjalanan calon mahasiswa:
 **Tertarik → Mendaftar → Mengikuti Tes → Daftar Ulang → Menjadi Mahasiswa**.
+Niskala dikembangkan oleh **CampusFlowFly**.
 
 Dibuat dengan HTML, CSS, JavaScript biasa, Chart.js, jsPDF, dan Supabase (proyek EduFunnel sebelumnya).
 
@@ -11,22 +12,26 @@ Dibuat dengan HTML, CSS, JavaScript biasa, Chart.js, jsPDF, dan Supabase (proyek
 - File `js/amory.js` dan `js/amory_data.js` adalah sisa tema parfum Amory. Sudah **tidak dipakai** dan boleh dihapus.
 - Jangan jalankan `supabase_schema.sql` di database yang sudah berisi data (ada perintah yang menghapus tabel).
 
+## Peran Admin dan Staf
+- Jalankan `supabase_roles_migration.sql` sekali melalui **Supabase → SQL Editor**. Skrip ini menambahkan profil dan kebijakan peran tanpa menghapus data.
+- Setelah migrasi, ganti email contoh pada perintah `UPDATE` di bagian akhir skrip dengan email akun Anda, lalu jalankan perintah itu untuk menetapkan Admin pertama.
+- Akun baru otomatis menjadi Staf. Admin dapat mengelola data harian dan mengatur peran akun lain melalui menu **Pengguna**. Staf hanya dapat melihat analisis dan menggunakan Asisten AI.
+- Kebijakan database juga membatasi perubahan data harian hanya untuk Admin.
+
 ## Menjalankan
 Buka folder di VS Code, klik kanan `index.html`, pilih **Open with Live Server** (butuh internet untuk Chart.js, Supabase, dan jsPDF).
 
 ---
 
-# Catatan Teknis (dari EduFunnel)
+# Catatan Teknis
 
-EduFunnel adalah dashboard funnel penerimaan mahasiswa berbasis HTML, CSS, JavaScript vanilla, Chart.js, dan Supabase.
+Niskala menggunakan HTML, CSS, JavaScript, Chart.js, dan Supabase.
 
 ## Setup Supabase
 
-1. Buka project Supabase.
-2. Masuk ke menu **SQL Editor**.
-3. Buka file `supabase_schema.sql` dari project ini.
-4. Salin seluruh isi file tersebut ke SQL Editor.
-5. Klik **Run**.
+Jika database Supabase sudah berisi data, **jangan jalankan** `supabase_schema.sql`: skrip itu menghapus dan membuat ulang tabel. Gunakan hanya pada database baru yang memang boleh diisi ulang.
+
+Untuk database yang sudah dipakai, jalankan `supabase_roles_migration.sql` melalui **SQL Editor** untuk menambah peran Admin/Staf tanpa menghapus tabel atau data.
 
 SQL tersebut akan membuat tabel:
 
@@ -46,15 +51,15 @@ const SUPABASE_URL = "https://tyjgxjawjqwerwemzkhy.supabase.co";
 const SUPABASE_ANON_KEY = "isi_dengan_publishable_anon_key";
 ```
 
-Project ini sudah diisi dengan URL Supabase dan publishable key yang diberikan. Jika memakai project Supabase lain, ganti dua nilai tersebut. Gunakan hanya publishable/anon key di frontend. Jangan memakai service role key atau secret key di file frontend.
+Project ini sudah diisi dengan URL Supabase dan publishable key. Jika memakai project lain, ganti dua nilai tersebut. Gunakan hanya publishable/anon key di frontend. Jangan memakai service role key atau secret key di file frontend.
 
 ## Setup Login User
 
-Login dan register user memakai **Supabase Auth**.
+Masuk dan pendaftaran akun memakai **Supabase Auth**.
 
 1. Buka Supabase Dashboard.
 2. Masuk ke **Authentication**.
-3. Buka menu **Users** untuk melihat user yang sudah register dari dashboard.
+3. Buka menu **Users** untuk melihat akun yang sudah terdaftar.
 4. Jika ingin register langsung bisa login tanpa cek email, buka **Authentication > Providers > Email** lalu matikan **Confirm email**.
 5. Jika **Confirm email** aktif, user harus membuka email verifikasi terlebih dahulu sebelum login.
 

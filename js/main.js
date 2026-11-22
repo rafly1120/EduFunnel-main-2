@@ -10,6 +10,7 @@ let supabaseClient = null;
 let supabaseDataClient = null;
 let activeDataSource = "none";
 let dailyAggregationCache = null;
+let currentUserProfile = null;
 
 const SUPABASE_URL = "https://abqxbcjyjkzxaunrjjry.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Qwex3JcTIts4aLkgI8FO6g_YNWw_RYf";
@@ -62,7 +63,30 @@ function showLoginPage() {
   dashboardPage.classList.add("hidden");
 }
 
-function showDashboardPage() {
+async function loadNiskalaProfile(user) {
+  const fallback = { user_id: user.id, full_name: user.user_metadata?.full_name || user.email || "Pengguna", email: user.email || "", role: "staff" };
+  try {
+    const { data, error } = await createSupabaseClient().from("user_profiles")
+      .select("user_id, full_name, email, role, created_at").eq("user_id", user.id).maybeSingle();
+    if (error) throw error;
+    currentUserProfile = data || fallback;
+  } catch (error) {
+    console.warn("Profil Niskala belum siap; akun dibatasi sebagai Staf.", error);
+    currentUserProfile = fallback;
+  }
+  const isAdmin = currentUserProfile.role === "admin";
+  window.niskalaUserRole = isAdmin ? "admin" : "staff";
+  document.querySelectorAll("[data-role='admin']").forEach(item => item.classList.toggle("hidden", !isAdmin));
+  const badge = document.getElementById("userRoleBadge");
+  if (badge) badge.textContent = isAdmin ? "Admin" : "Staf";
+  const greeting = document.querySelector(".greeting");
+  if (greeting) greeting.textContent = `Halo, ${currentUserProfile.full_name || "tim penerimaan"}`;
+}
+
+async function showDashboardPage() {
+  const user = await getCurrentSupabaseUser();
+  if (user) await loadNiskalaProfile(user);
+  else { currentUserProfile = null; window.niskalaUserRole = "staff"; }
   landingPage.classList.add("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.add("hidden");
@@ -186,8 +210,8 @@ registerForm.addEventListener("submit", async function (event) {
     registerForm.reset();
 
     if (data.session) {
-      showDashboardPage();
-      showToast("Akun berhasil dibuat", "Selamat datang di CampusFlow.");
+      await showDashboardPage();
+      showToast("Akun berhasil dibuat", "Selamat datang di Niskala.");
       return;
     }
 
@@ -221,8 +245,8 @@ loginForm.addEventListener("submit", async function (event) {
     if (error) throw error;
 
     loginForm.reset();
-    showDashboardPage();
-    showToast("Login berhasil", "Selamat datang kembali di CampusFlow.");
+    await showDashboardPage();
+    showToast("Login berhasil", "Selamat datang kembali di Niskala.");
   } catch (error) {
     console.error("Gagal login Supabase:", error);
     alert("Email atau kata sandi salah, atau akun belum diverifikasi.");
@@ -240,6 +264,8 @@ logoutButton.addEventListener("click", async function () {
   }
 
   showLoginPage();
+  currentUserProfile = null;
+  window.niskalaUserRole = "staff";
 });
 
 /* ================= FETCH DATA ================= */
@@ -519,7 +545,7 @@ async function fetchSupabaseData() {
   queryResults.forEach(function (query) {
     if (query.result.error) {
       console.warn(
-        `Supabase: ${query.name} tidak dapat dibaca. Dashboard tetap memakai tabel Supabase lain yang tersedia.`,
+        `Supabase: ${query.name} tidak dapat dibaca. Dasbor tetap memakai tabel Supabase lain yang tersedia.`,
         query.result.error
       );
     }
@@ -579,7 +605,7 @@ async function fetchEduFunnelData() {
       <section class="loading-state">
         <div class="spinner"></div>
         <h2>Memuat data...</h2>
-        <p>Sedang mengambil data dashboard dari Supabase.</p>
+        <p>Sedang mengambil data dasbor dari Supabase.</p>
       </section>
     `;
 
@@ -642,6 +668,7 @@ function setupNavigation() {
 
   menuItems.forEach(function (item) {
     item.onclick = function () {
+      if ((item.dataset.page === "input" || item.dataset.page === "users") && window.niskalaUserRole !== "admin") return;
       setActiveMenu(item.dataset.page);
       renderPage(item.dataset.page);
     };
@@ -1496,6 +1523,10 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
+  if ((page === "input" || page === "users") && currentUserProfile?.role !== "admin") {
+    page = "overview";
+    setActiveMenu(page);
+  }
   currentPage = page;
 
   if (monthlyChart) {
@@ -1508,7 +1539,8 @@ function renderPage(page) {
     sourceChart = null;
   }
 
-  // Input Data dirender oleh js/js/input-data.js
+  if (page === "users") { renderNiskalaUsers(); return; }
+  // Kelola Data dirender oleh js/js/input-data.js.
   if (page === "input") return;
 
   if (page === "assistant") {
@@ -1523,6 +1555,41 @@ function renderPage(page) {
 
   runDashboardAnimations();
   setupReportExport();
+}
+
+function escapeNiskalaHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+async function renderNiskalaUsers(message = "") {
+  app.innerHTML = `<section class="page-title"><p>ADMINISTRASI</p><h1>Pengguna</h1><span>Atur peran orang yang dapat mengakses Niskala.</span></section><section class="card"><div id="niskalaUserStatus" class="input-status" role="status">${escapeNiskalaHTML(message)}</div><div id="niskalaUserList" class="loading-state"><div class="spinner"></div><p>Memuat daftar pengguna…</p></div></section><section class="data-note"><span class="data-note-dot"></span><span>Akun baru mendapat peran Staf. Hanya Admin yang dapat mengubah peran dan mengelola data.</span></section>`;
+  const list = document.getElementById("niskalaUserList");
+  try {
+    const { data, error } = await createSupabaseClient().from("user_profiles")
+      .select("user_id, full_name, email, role, created_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!data?.length) { list.innerHTML = '<div class="empty-state"><h2>Belum ada pengguna</h2><p>Akun terdaftar akan tampil di sini.</p></div>'; return; }
+    list.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Nama</th><th>Alamat email</th><th>Peran</th><th>Tanggal bergabung</th><th>Aksi</th></tr></thead><tbody>${data.map(profile => {
+      const self = profile.user_id === currentUserProfile?.user_id;
+      return `<tr><td data-label="Nama">${escapeNiskalaHTML(profile.full_name || "—")}${self ? " (Anda)" : ""}</td><td data-label="Alamat email">${escapeNiskalaHTML(profile.email)}</td><td data-label="Peran"><select class="user-role-select" data-user-id="${escapeNiskalaHTML(profile.user_id)}" ${self ? "disabled" : ""}><option value="staff" ${profile.role === "staff" ? "selected" : ""}>Staf</option><option value="admin" ${profile.role === "admin" ? "selected" : ""}>Admin</option></select></td><td data-label="Tanggal bergabung">${profile.created_at ? new Date(profile.created_at).toLocaleDateString("id-ID") : "—"}</td><td data-label="Aksi"><button type="button" class="secondary-button save-user-role" data-user-id="${escapeNiskalaHTML(profile.user_id)}" ${self ? "disabled" : ""}>Simpan</button></td></tr>`;
+    }).join("")}</tbody></table></div>`;
+    list.querySelectorAll(".save-user-role").forEach(button => button.addEventListener("click", async () => {
+      const userId = button.dataset.userId;
+      const role = list.querySelector(`.user-role-select[data-user-id="${userId}"]`)?.value;
+      button.disabled = true;
+      try {
+        const { error: updateError } = await createSupabaseClient().from("user_profiles").update({ role }).eq("user_id", userId);
+        if (updateError) throw updateError;
+        await renderNiskalaUsers("Peran pengguna berhasil diperbarui.");
+      } catch (error) {
+        document.getElementById("niskalaUserStatus").textContent = "Perubahan gagal disimpan. Pastikan migrasi peran sudah dijalankan.";
+        button.disabled = false;
+      }
+    }));
+  } catch (error) {
+    console.error("Gagal memuat daftar pengguna:", error);
+    list.innerHTML = '<div class="empty-state"><h2>Daftar belum dapat dimuat</h2><p>Jalankan migrasi peran Niskala di Supabase, lalu muat ulang halaman.</p></div>';
+  }
 }
 
 /* ================= HELPERS ================= */
@@ -1608,7 +1675,7 @@ function getDataNoticeMarkup() {
   return `
     <div class="data-note" role="note">
       <span class="data-note-dot"></span>
-      <span><strong>${sourceText}.</strong> Angka pada dashboard ini adalah <strong>data contoh</strong> untuk demonstrasi, bukan data resmi kampus.</span>
+      <span><strong>${sourceText}.</strong> Angka pada dasbor ini adalah <strong>data contoh</strong> untuk demonstrasi, bukan data resmi kampus.</span>
     </div>
   `;
 }
@@ -2227,7 +2294,7 @@ function getCurrentReportData() {
     : null;
 
   return {
-    title: "Laporan CampusFlow",
+    title: "Laporan Niskala",
     metadata: appData.metadata || {},
     selectedPeriod: getDateRangeLabel(),
     selectedChannel: currentChannel === "all" ? "Semua Kanal" : currentChannel,
@@ -2290,7 +2357,7 @@ function downloadCSVReport() {
 
   const rows = [];
 
-  addCSVRow(rows, ["Laporan CampusFlow"]);
+  addCSVRow(rows, ["Laporan Niskala"]);
   addCSVRow(rows, ["Dibuat Pada", reportData.generatedAt]);
   addCSVRow(rows, ["Periode", reportData.selectedPeriod]);
   addCSVRow(rows, ["Kanal", reportData.selectedChannel]);
@@ -2362,7 +2429,7 @@ function downloadPDFReport() {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text("Laporan CampusFlow", left, y);
+  doc.text("Laporan Niskala", left, y);
 
   y += 10;
   doc.setFont("helvetica", "normal");
@@ -2608,7 +2675,7 @@ function renderAssistantDemo() {
 
     <section class="page-title">
       <p>ASISTEN ANALISIS</p>
-      <h1>Asisten AI CampusFlow</h1>
+      <h1>Asisten AI Niskala</h1>
       <span>Tanyakan data perjalanan penerimaan mahasiswa berdasarkan filter yang dipilih.</span>
     </section>
 
@@ -2654,7 +2721,7 @@ function renderAssistantDemo() {
     const messages = [
       {
         role: "bot",
-        text: "Halo! Saya Asisten AI CampusFlow. Saya bisa membantu membaca data penerimaan yang sedang ditampilkan."
+        text: "Halo! Saya Asisten AI Niskala. Saya bisa membantu membaca data penerimaan yang sedang ditampilkan."
       },
       ...assistantMessages
     ];
@@ -2850,7 +2917,7 @@ window.addEventListener("load", async function () {
     const user = await getCurrentSupabaseUser();
 
     if (user) {
-      showDashboardPage();
+      await showDashboardPage();
       return;
     }
   } catch (error) {
