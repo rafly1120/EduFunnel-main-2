@@ -101,6 +101,7 @@
         </p>
       </section>
     `;
+    if (typeof animatePageTransition === "function") animatePageTransition();
 
     const form = document.getElementById("dailyInputForm");
     const date = document.getElementById("inputDate");

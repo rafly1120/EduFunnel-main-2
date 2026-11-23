@@ -6,6 +6,7 @@ let currentChannel = "all";
 let currentDateRange = "7";
 let currentSearch = "";
 let sourceChart = null;
+let overviewStageChart = null;
 let supabaseClient = null;
 let supabaseDataClient = null;
 let activeDataSource = "none";
@@ -664,7 +665,17 @@ async function fetchEduFunnelData() {
 
 /* ================= NAVIGATION ================= */
 function setupNavigation() {
-  const menuItems = document.querySelectorAll(".menu-item");
+  const menu = document.querySelector(".menu");
+  if (!menu) return;
+  let indicator = menu.querySelector(".menu-active-indicator");
+  if (!indicator) {
+    indicator = document.createElement("span");
+    indicator.className = "menu-active-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    menu.prepend(indicator);
+  }
+
+  const menuItems = menu.querySelectorAll(".menu-item");
 
   menuItems.forEach(function (item) {
     item.onclick = function () {
@@ -673,6 +684,18 @@ function setupNavigation() {
       renderPage(item.dataset.page);
     };
   });
+  moveMenuIndicator(menu.querySelector(".menu-item.active"));
+  window.addEventListener("resize", function () {
+    moveMenuIndicator(menu.querySelector(".menu-item.active"));
+  });
+}
+
+function moveMenuIndicator(item) {
+  const menu = item?.closest(".menu");
+  const indicator = menu?.querySelector(".menu-active-indicator");
+  if (!item || !indicator) return;
+  indicator.style.height = item.offsetHeight + "px";
+  indicator.style.transform = `translateY(${item.offsetTop}px)`;
 }
 
 function setActiveMenu(page) {
@@ -685,6 +708,7 @@ function setActiveMenu(page) {
       item.classList.add("active");
     }
   });
+  moveMenuIndicator(document.querySelector(`.menu-item[data-page="${page}"]`));
 }
 
 /* ================= FILTER ================= */
@@ -1480,12 +1504,15 @@ function animateCountUps() {
 }
 
 function animateProgressBars() {
-  document.querySelectorAll(".bar-fill[data-width]").forEach(function (bar) {
+  document.querySelectorAll(".bar-fill[data-width]").forEach(function (bar, index) {
     bar.style.width = "0%";
+    bar.style.transform = "scaleX(0)";
+    bar.style.transitionDelay = `${index * 110}ms`;
 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         bar.style.width = `${bar.dataset.width}%`;
+        bar.style.transform = "scaleX(1)";
       });
     });
   });
@@ -1523,6 +1550,7 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
+  animatePageTransition();
   if ((page === "input" || page === "users") && currentUserProfile?.role !== "admin") {
     page = "overview";
     setActiveMenu(page);
@@ -1537,6 +1565,10 @@ function renderPage(page) {
   if (sourceChart) {
     sourceChart.destroy();
     sourceChart = null;
+  }
+  if (overviewStageChart) {
+    overviewStageChart.destroy();
+    overviewStageChart = null;
   }
 
   if (page === "users") { renderNiskalaUsers(); return; }
@@ -1555,6 +1587,18 @@ function renderPage(page) {
 
   runDashboardAnimations();
   setupReportExport();
+}
+
+let pageTransitionTimer = null;
+function animatePageTransition() {
+  app.classList.remove("page-transitioning");
+  requestAnimationFrame(function () {
+    app.classList.add("page-transitioning");
+    clearTimeout(pageTransitionTimer);
+    pageTransitionTimer = setTimeout(function () {
+      app.classList.remove("page-transitioning");
+    }, 650);
+  });
 }
 
 function escapeNiskalaHTML(value) {
@@ -1767,16 +1811,15 @@ function renderOverview() {
       </div>
     </section>
 
-    <section class="dashboard-grid">
-      <div class="card">
+    <section class="dashboard-grid overview-grid">
+      <div class="card overview-chart-card">
         <div class="section-header">
           <div>
-            <h2>Corong Penerimaan</h2>
-            <span>Alur dari tertarik sampai menjadi mahasiswa</span>
+            <h2>Perjalanan Penerimaan</h2>
+            <span>Jumlah calon mahasiswa pada setiap tahap</span>
           </div>
         </div>
-
-        <div id="overviewFunnel"></div>
+        <div class="chart-box overview-stage-chart"><canvas id="overviewStageChart" aria-label="Grafik batang tahapan penerimaan"></canvas></div>
       </div>
 
       <aside class="card insight-card">
@@ -1814,7 +1857,29 @@ function renderOverview() {
     </section>
   `;
 
-  renderFunnelBars("overviewFunnel", stages);
+  renderOverviewStageChart(stages);
+}
+
+function renderOverviewStageChart(stages) {
+  const canvas = document.getElementById("overviewStageChart");
+  if (!canvas || typeof Chart === "undefined") return;
+  const colors = ["79, 70, 229", "124, 58, 237", "14, 165, 233", "20, 184, 166", "16, 185, 129"];
+  overviewStageChart = new Chart(canvas.getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: stages.map(stage => stage.label),
+      datasets: [{
+        label: "Calon mahasiswa",
+        data: stages.map(stage => stage.count),
+        backgroundColor: colors.map(color => `rgba(${color}, .84)`),
+        hoverBackgroundColor: colors.map(color => `rgba(${color}, 1)`),
+        borderRadius: 9,
+        borderSkipped: false,
+        maxBarThickness: 54
+      }]
+    },
+    options: getSmoothChartOptions()
+  });
 }
 
 /* ================= CHANNEL ANALYSIS ================= */
@@ -2113,8 +2178,17 @@ function getSmoothChartOptions() {
     responsive: true,
     maintainAspectRatio: false,
     animation: {
-      duration: 1200,
-      easing: "easeOutQuart"
+      duration: 900,
+      easing: "easeOutQuart",
+      delay: function (context) {
+        if (context.type === "data" && context.chart.config.type === "bar") {
+          return context.dataIndex * 85 + context.datasetIndex * 110;
+        }
+        return 0;
+      },
+      animations: {
+        y: { from: function (context) { return context.chart.scales.y.getPixelForValue(0); } }
+      }
     },
     hover: {
       mode: "nearest",
