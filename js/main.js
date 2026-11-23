@@ -1736,85 +1736,43 @@ function renderOverview() {
     return Number(b.conversion_rate) - Number(a.conversion_rate);
   })[0];
 
-  const stageCards = stages.map(function (stage, index) {
-    const share = first === 0 ? 0 : (stage.count / first) * 100;
-
-    return `
-      <div class="summary-card stage-card stage-${index + 1}">
-        <span class="stage-step">${index + 1}</span>
-        <h3>${stage.label}</h3>
-        <p data-count-up data-value="${stage.count}">${stage.count.toLocaleString("id-ID")}</p>
-        <small>${share.toFixed(1)}% dari yang tertarik</small>
-      </div>
-    `;
+  const last = stages[stages.length - 1];
+  const scale = Math.max(1, ...stages.map(stage => stage.count));
+  const contour = (fraction) => stages.map((stage, index) => {
+    const y = 75 + (fraction - 0.5) * 132 * stage.count / scale;
+    return [60 + index * 120, y].join(",");
+  });
+  const outline = [...contour(0), ...contour(1).reverse()].join(" ");
+  const lines = Array.from({length: 15}, (_, i) =>
+    `<polyline points="${contour((i + 1) / 16).join(" ")}"/>`).join("");
+  const labels = stages.map((stage, index) => {
+    const previous = stages[index - 1];
+    const share = first ? 100 * stage.count / first : 0;
+    const loss = previous && previous.count ? (1 - stage.count / previous.count) * 100 : null;
+    return `<li><span>${stage.label}</span><b>${stage.count.toLocaleString("id-ID")}</b>
+      <small>${share.toFixed(1)}% dari awal</small>
+      ${loss === null ? "" : `<small>Turun ${loss.toFixed(1)}%</small>`}</li>`;
   }).join("");
-
   app.innerHTML = `
-    ${getDataNoticeMarkup()}
+    <div class="atlas-desk">
+      <header class="deskhead"><h1>Arus <em>penerimaan.</em></h1><span>${getDateRangeLabel()}</span></header>
+      <section class="analysis"><div class="metric"><span class="mono">KONVERSI AKHIR</span>
+        <strong>${getTotalConversionRate(metrics)}%</strong>
+        <p>${last.count.toLocaleString("id-ID")} dari ${first.toLocaleString("id-ID")} calon mahasiswa akhirnya berkuliah.</p></div>
+        <div class="flow"><h2>Profil perjalanan</h2>
+          <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="${outline}"/><g>${lines}</g></svg>
+          <ol class="stages" aria-label="Jumlah dan proporsi per tahap">${labels}</ol></div></section>
+      <div class="lower"><section class="ledger"><h2>Kontribusi kanal</h2>
+        <table><thead><tr><th>Kanal</th><th>Tertarik</th><th>Mahasiswa</th><th>Konversi</th></tr></thead>
+        <tbody>${filteredSources.map(source => `<tr><th scope="row">${escapeNiskalaHTML(channelLabel(source.name))}</th>
+          <td>${Number(source.pengunjung).toLocaleString("id-ID")}</td><td>${Number(source.berkuliah).toLocaleString("id-ID")}</td>
+          <td>${formatConversionRate(source.conversion_rate)}%</td></tr>`).join("")}</tbody></table></section>
+        <aside><div class="mono">TEMUAN UTAMA</div><h2>${highestDrop.label}</h2>
+        <p>Penurunan terbesar: ${highestDrop.value.toLocaleString("id-ID")} orang (${highestDrop.percent.toFixed(1)}%).</p>
+        <p>Kanal terbaik: <b>${escapeNiskalaHTML(channelLabel(bestSource.name))}</b> · ${formatConversionRate(bestSource.conversion_rate)}% konversi.</p>
+        ${getReportExportMarkup()}</aside></div>${getDataNoticeMarkup()}</div>`;
 
-    <section class="page-title">
-      <p>RINGKASAN PENERIMAAN</p>
-      <h1>Perjalanan Calon Mahasiswa</h1>
-      <span>Pantau ${getDateRangeLabel().toLowerCase()}: dari tertarik pada kampus sampai resmi menjadi mahasiswa.</span>
-    </section>
-
-    <section class="summary summary-6">
-      ${stageCards}
-      <div class="summary-card highlight-card">
-        <h3>Tingkat Konversi</h3>
-        <p data-count-up data-value="${getTotalConversionRate(metrics)}" data-format="percent" data-decimals="2">${getTotalConversionRate(metrics)}%</p>
-        <small>Dari tertarik sampai menjadi mahasiswa</small>
-      </div>
-    </section>
-
-    <section class="dashboard-grid">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2>Corong Penerimaan</h2>
-            <span>Alur dari tertarik sampai menjadi mahasiswa</span>
-          </div>
-        </div>
-
-        <div id="overviewFunnel"></div>
-      </div>
-
-      <aside class="card insight-card">
-        <h2>Temuan Utama</h2>
-        <span class="insight-tag">Paling banyak berhenti</span>
-
-        <div class="insight-value" data-count-up data-value="${highestDrop.percent.toFixed(1)}" data-format="percent" data-decimals="1">${highestDrop.percent.toFixed(1)}%</div>
-
-        <p>
-          Calon mahasiswa paling banyak berhenti pada tahap
-          <strong>${highestDrop.label}</strong>.
-          Jumlah yang tidak lanjut: <strong data-count-up data-value="${highestDrop.value}">${highestDrop.value.toLocaleString("id-ID")}</strong> orang.
-        </p>
-
-        <hr />
-
-        <p>
-          Sumber terbaik:
-          <strong>${channelLabel(bestSource.name)}</strong>
-          dengan konversi ${formatConversionRate(bestSource.conversion_rate)}%.
-        </p>
-
-        ${getReportExportMarkup()}
-      </aside>
-    </section>
-
-    <section class="card">
-      <div class="section-header">
-        <div>
-          <h2>Perbandingan Sumber Informasi</h2>
-          <span>Dari mana calon mahasiswa mengetahui kampus</span>
-        </div>
-      </div>
-      <div class="source-list">${renderSourceBars(filteredSources)}</div>
-    </section>
-  `;
-
-  renderFunnelBars("overviewFunnel", stages);
 }
 
 /* ================= CHANNEL ANALYSIS ================= */
@@ -2540,6 +2498,16 @@ function setupUIShell() {
   const themeToggle = document.getElementById("themeToggle");
   const themeLabel = document.getElementById("themeLabel");
 
+  const railToggle = document.getElementById("railToggle");
+  railToggle.addEventListener("click", () => {
+    const collapsed = dashboardPage.classList.toggle("rail-collapsed");
+    railToggle.setAttribute("aria-expanded", String(!collapsed));
+    railToggle.setAttribute("aria-label", collapsed ? "Perluas navigasi" : "Ringkas navigasi");
+  });
+  sidebar.querySelectorAll(".menu-item, .logout-btn").forEach(button => {
+    button.title = button.textContent.trim();
+  });
+
   function closeSidebar() {
     if (sidebar) sidebar.classList.remove("open");
     if (backdrop) backdrop.classList.remove("show");
@@ -2566,10 +2534,10 @@ function setupUIShell() {
     }
   }
 
-  let savedTheme = "light";
+  let savedTheme = "dark";
 
   try {
-    savedTheme = localStorage.getItem("campusflow-theme") || "light";
+    savedTheme = localStorage.getItem("campusflow-theme") || "dark";
   } catch (error) {
     savedTheme = "light";
   }
