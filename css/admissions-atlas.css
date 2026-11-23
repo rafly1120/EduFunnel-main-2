@@ -45,18 +45,65 @@
 .atlas-auth-head small {font:600 10px monospace;letter-spacing:.12em}
 .dashboard-page .main-content {width:100%;max-width:1600px;margin-inline:auto;padding:clamp(16px,3vw,44px)}
 .dashboard-page .card,.dashboard-page .channel-card,.dashboard-page .summary-card {border-radius:6px;backdrop-filter:none}
-@media(min-width:901px){
-  .dashboard-page {display:block}
-  .dashboard-page .sidebar,.dashboard-page.rail-collapsed .sidebar {position:relative;width:100%;height:auto;display:flex;flex-direction:row;align-items:center;padding:12px 3vw;gap:12px;overflow:visible}
-  .sidebar .sidebar-main,.sidebar .menu,.sidebar .sidebar-bottom {display:flex;align-items:center;gap:4px}
-  .sidebar .sidebar-main {flex-wrap:wrap}
-  .sidebar .menu {flex-wrap:wrap;margin:0}
-  .sidebar .brand {padding:0 12px 0 0}
-  .sidebar .brand p,.sidebar .menu-label {display:none}
-  .sidebar .sidebar-bottom {margin-left:auto;padding:0;border:0}
-  .sidebar .menu-item,.sidebar .theme-toggle,.sidebar .logout-btn {width:auto;padding:8px;white-space:nowrap;font-size:12px}
-  .sidebar .sidebar-bottom span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .sidebar .menu-item svg {width:15px;height:15px}
+@media (min-width: 901px) {
+  .dashboard-page { display: block; }
+  .dashboard-page .sidebar,
+  .dashboard-page.rail-collapsed .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 8px clamp(12px, 2vw, 32px);
+    overflow: visible;
+  }
+  .sidebar .sidebar-main, .sidebar .menu, .sidebar .sidebar-bottom {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 3px;
+  }
+  .sidebar .sidebar-main { flex: 1; min-width: 0; }
+  .sidebar .menu { margin: 0; }
+  .sidebar .brand { flex: none; padding: 0 10px 0 0; gap: 6px; }
+  .sidebar .brand p, .sidebar .menu-label { display: none; }
+  .sidebar .sidebar-bottom {
+    flex: none;
+    margin-left: auto;
+    padding: 0 0 0 8px;
+    border: 0;
+    border-left: 1px solid #486053;
+  }
+  .sidebar .menu-item, .sidebar .theme-toggle, .sidebar .logout-btn {
+    width: auto;
+    min-height: 38px;
+    padding: 7px;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .sidebar .menu-item.active {
+    box-shadow: none;
+    border-radius: 6px;
+    background: #2d4838;
+  }
+  .sidebar .menu-item.active::before { content: none; }
+  .sidebar .menu-item:focus-visible { outline-offset: -2px; }
+  .sidebar .sidebar-bottom span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .sidebar .menu-item svg { width: 16px; height: 16px; }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .dashboard-page:not(.rail-collapsed) .menu-item svg { display: none; }
+  .sidebar .brand .logo { width: 26px; }
+  .sidebar .menu-item { padding-inline: 4px; }
 }
 @media(max-width:700px){
   .atlas-public .mast {height:auto;min-height:56px;flex-wrap:wrap;padding-block:10px}
