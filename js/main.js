@@ -1745,13 +1745,17 @@ function renderOverview() {
   const outline = [...contour(0), ...contour(1).reverse()].join(" ");
   const lines = Array.from({length: 15}, (_, i) =>
     `<polyline points="${contour((i + 1) / 16).join(" ")}"/>`).join("");
+  const columns = stages.map((stage, index) => {
+    const height = 132 * stage.count / scale;
+    return `<rect x="${34 + index * 120}" y="${145 - height}" width="52" height="${height}" rx="3"/>`;
+  }).join("");
   const labels = stages.map((stage, index) => {
     const previous = stages[index - 1];
     const share = first ? 100 * stage.count / first : 0;
     const loss = previous && previous.count ? (1 - stage.count / previous.count) * 100 : null;
-    return `<li><span>${stage.label}</span><b>${stage.count.toLocaleString("id-ID")}</b>
+    return `<li><button type="button" data-stage="${index}" aria-pressed="false"><span>${stage.label}</span><b>${stage.count.toLocaleString("id-ID")}</b>
       <small>${share.toFixed(1)}% dari awal</small>
-      ${loss === null ? "" : `<small>Turun ${loss.toFixed(1)}%</small>`}</li>`;
+      ${loss === null ? "" : `<small>Turun ${loss.toFixed(1)}%</small>`}</button></li>`;
   }).join("");
   app.innerHTML = `
     <div class="atlas-desk">
@@ -1759,9 +1763,15 @@ function renderOverview() {
       <section class="analysis"><div class="metric"><span class="mono">KONVERSI AKHIR</span>
         <strong>${getTotalConversionRate(metrics)}%</strong>
         <p>${last.count.toLocaleString("id-ID")} dari ${first.toLocaleString("id-ID")} calon mahasiswa akhirnya berkuliah.</p></div>
-        <div class="flow"><h2>Profil perjalanan</h2>
+        <div class="flow" data-view="ribbon"><div class="flow-tools"><h2>Profil perjalanan</h2>
+          <div class="flow-switch" role="group" aria-label="Bentuk grafik">
+            <button type="button" data-view="ribbon" aria-pressed="true">Alur</button>
+            <button type="button" data-view="bars" aria-pressed="false">Batang</button>
+          </div></div>
           <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
-            <polygon points="${outline}"/><g>${lines}</g></svg>
+            <g class="flow-ribbon"><polygon points="${outline}"/>${lines}</g>
+            <g class="flow-bars">${columns}</g>
+            <line class="flow-guide" x1="60" x2="60" y1="0" y2="150"/></svg>
           <ol class="stages" aria-label="Jumlah dan proporsi per tahap">${labels}</ol></div></section>
       <div class="lower"><section class="ledger"><h2>Kontribusi kanal</h2>
         <table><thead><tr><th>Kanal</th><th>Tertarik</th><th>Mahasiswa</th><th>Konversi</th></tr></thead>
@@ -1772,6 +1782,33 @@ function renderOverview() {
         <p>Penurunan terbesar: ${highestDrop.value.toLocaleString("id-ID")} orang (${highestDrop.percent.toFixed(1)}%).</p>
         <p>Kanal terbaik: <b>${escapeNiskalaHTML(channelLabel(bestSource.name))}</b> · ${formatConversionRate(bestSource.conversion_rate)}% konversi.</p>
         ${getReportExportMarkup()}</aside></div>${getDataNoticeMarkup()}</div>`;
+
+  const flow = app.querySelector(".flow");
+  const chart = flow.querySelector("svg");
+  const guide = flow.querySelector(".flow-guide");
+  const choices = [...flow.querySelectorAll("[data-stage]")];
+  function selectStage(index) {
+    guide.style.transform = `translateX(${120 * index}px)`;
+    choices.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  }
+  choices.forEach((button, index) => {
+    button.addEventListener("focus", () => selectStage(index));
+    button.addEventListener("click", () => selectStage(index));
+    button.addEventListener("pointerenter", () => selectStage(index));
+  });
+  function inspectPoint(event) {
+    const bounds = chart.getBoundingClientRect();
+    const index = Math.floor((event.clientX - bounds.left) / bounds.width * stages.length);
+    selectStage(Math.max(0, Math.min(stages.length - 1, index)));
+  }
+  chart.addEventListener("pointermove", inspectPoint);
+  chart.addEventListener("pointerdown", inspectPoint);
+  const modes = [...flow.querySelectorAll(".flow-switch button")];
+  modes.forEach(button => button.addEventListener("click", () => {
+    flow.dataset.view = button.dataset.view;
+    modes.forEach(mode => mode.setAttribute("aria-pressed", String(mode === button)));
+  }));
+  selectStage(0);
 
 }
 
