@@ -47,6 +47,21 @@ function updateStage() {
   el('stage').setAttribute('aria-valuetext', labels[index]);
   drawPortal();
 }
+const exampleCounts = { Website: [80, 56, 40, 28, 24], Instagram: [100, 60, 36, 24, 18] };
+const sampleChannel = el('sampleChannel');
+function updateSample() {
+  const counts = exampleCounts[sampleChannel.value];
+  el('sampleStages').replaceChildren(...labels.map((label, index) => {
+    const row = document.createElement('li');
+    const value = document.createElement('strong');
+    value.textContent = counts[index];
+    row.append(label, value);
+    row.style.setProperty('--share', counts[index] / counts[0]);
+    return row;
+  }));
+}
+sampleChannel.addEventListener('change', updateSample);
+updateSample();
 el('stage').addEventListener('input', updateStage);
 new ResizeObserver(drawPortal).observe(canvas);
 updateStage();

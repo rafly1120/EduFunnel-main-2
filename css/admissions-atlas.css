@@ -162,3 +162,51 @@
 }
 @keyframes atlas-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes atlas-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+.atlas-mark, .atlas-public .wordmark .mark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  clip-path: none;
+  mask: url("../favicon.svg") center / contain no-repeat;
+}
+.atlas-auth-head b { display: inline-flex; align-items: center; gap: .35em; }
+.auth-icon .atlas-mark, .logo .atlas-mark { width: 24px; height: 24px; }
+.atlas-public .story {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .88fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 110px);
+}
+.story-copy .eyeline { margin-bottom: 1.5rem; }
+.atlas-sample, .atlas-process {
+  padding: clamp(18px, 3vw, 45px);
+  background: #e5e9dc;
+  color: #17251f;
+  border-top: 2px solid currentColor;
+}
+.atlas-sample figcaption, .atlas-process summary { font-weight: 700; }
+.atlas-sample small { display: block; margin: .3em 0 1.25em; font-weight: 400; }
+.atlas-sample select { margin-left: .6em; padding: .4em; font: inherit; color: #17251f; background: #fffdf6; }
+.atlas-sample ol { list-style: none; margin: 1rem 0 0; padding: 0; }
+.atlas-sample li { position: relative; display: flex; justify-content: space-between; padding: .55em 0 .65em; }
+.atlas-sample li::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 3px; background: #45694e;
+  transform: scaleX(var(--share)); transform-origin: left;
+}
+.atlas-process details { padding: 1rem 0; border-bottom: 1px solid #9ba996; }
+.atlas-process summary { cursor: pointer; }
+.atlas-public .atlas-process p { margin: .7em 0 0; font-size: 1rem; }
+.sidebar .menu-item.active { box-shadow: inset 0 -2px #b7ed76; }
+@media (min-width: 901px) {
+  .sidebar .sidebar-main { gap: clamp(4px, 1vw, 18px); overflow-x: auto; }
+  .sidebar .menu { flex: 1 0 auto; justify-content: space-evenly; }
+  .sidebar .menu-secondary { flex-grow: .55; }
+  .sidebar .menu-item:hover, .sidebar .menu-item:focus-visible { background: #365447; }
+}
+@media (max-width: 700px) {
+  .atlas-public .story { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-process details[open] p { animation: atlas-reveal .22s ease-out; }
+}

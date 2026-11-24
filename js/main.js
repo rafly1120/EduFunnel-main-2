@@ -665,50 +665,23 @@ async function fetchEduFunnelData() {
 
 /* ================= NAVIGATION ================= */
 function setupNavigation() {
-  const menu = document.querySelector(".menu");
-  if (!menu) return;
-  let indicator = menu.querySelector(".menu-active-indicator");
-  if (!indicator) {
-    indicator = document.createElement("span");
-    indicator.className = "menu-active-indicator";
-    indicator.setAttribute("aria-hidden", "true");
-    menu.prepend(indicator);
-  }
-
-  const menuItems = menu.querySelectorAll(".menu-item");
-
-  menuItems.forEach(function (item) {
+  document.querySelectorAll("#sidebar .menu-item[data-page]").forEach(function (item) {
     item.onclick = function () {
-      if ((item.dataset.page === "input" || item.dataset.page === "users") && window.niskalaUserRole !== "admin") return;
-      setActiveMenu(item.dataset.page);
-      renderPage(item.dataset.page);
+      const page = item.dataset.page;
+      if ((page === "input" || page === "users") && window.niskalaUserRole !== "admin") return;
+      setActiveMenu(page);
+      renderPage(page);
     };
   });
-  moveMenuIndicator(menu.querySelector(".menu-item.active"));
-  window.addEventListener("resize", function () {
-    moveMenuIndicator(menu.querySelector(".menu-item.active"));
-  });
-}
-
-function moveMenuIndicator(item) {
-  const menu = item?.closest(".menu");
-  const indicator = menu?.querySelector(".menu-active-indicator");
-  if (!item || !indicator) return;
-  indicator.style.height = item.offsetHeight + "px";
-  indicator.style.transform = `translateY(${item.offsetTop}px)`;
 }
 
 function setActiveMenu(page) {
-  const menuItems = document.querySelectorAll(".menu-item");
-
-  menuItems.forEach(function (item) {
-    item.classList.remove("active");
-
-    if (item.dataset.page === page) {
-      item.classList.add("active");
-    }
+  document.querySelectorAll("#sidebar .menu-item[data-page]").forEach(function (item) {
+    const active = item.dataset.page === page;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   });
-  moveMenuIndicator(document.querySelector(`.menu-item[data-page="${page}"]`));
 }
 
 /* ================= FILTER ================= */
