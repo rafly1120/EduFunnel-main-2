@@ -2657,7 +2657,6 @@ function showToast(title, message) {
   timer = setTimeout(closeToast, 3500);
 }
 
-/* ================= AI ASSISTANT (DEMO, belum terhubung ke AI) ================= */
 /* ================= ASISTEN AI CAMPUSFLOW ================= */
 
 // URL Production n8n melalui tunnel ngrok. Terminal ngrok harus tetap aktif.
@@ -2844,18 +2843,6 @@ function renderAssistantDemo() {
     input.disabled = true;
     sendButton.textContent = "Menunggu...";
 
-    const localAnswer = getLocalAssistantAnswer(cleanQuestion);
-
-    if (localAnswer) {
-      assistantMessages.push({ role: "bot", text: localAnswer });
-      sendButton.disabled = false;
-      input.disabled = false;
-      sendButton.textContent = "Kirim";
-      paintMessages();
-      input.focus();
-      return;
-    }
-
     const typing = document.createElement("div");
     typing.className = "msg msg-bot";
     typing.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i></div>';
@@ -2893,10 +2880,10 @@ function renderAssistantDemo() {
       };
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
+      const timeout = setTimeout(() => controller.abort(), 20000);
       const response = await fetch(N8N_WEBHOOK_URL, {
-  method: "POST",
-  headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...payload,
           instruksi: "Jawab hanya berdasarkan data yang dikirim. Jika data tidak tersedia, katakan data tidak tersedia. Jangan membuat angka atau tanggal.",
@@ -2922,7 +2909,9 @@ function renderAssistantDemo() {
       console.error("Gagal menghubungi asisten n8n:", error);
       assistantMessages.push({
         role: "bot",
-        text: localAnswer || "n8n belum merespons. Tidak ada jawaban yang dibuat karena data tidak cukup untuk menjawab pertanyaan ini."
+        text: error.name === "AbortError"
+          ? "Model AI belum merespons dalam 20 detik. Coba kirim lagi setelah workflow n8n selesai dijalankan."
+          : "Model AI belum bisa dihubungi. Periksa workflow n8n dan URL Production Webhook."
       });
     } finally {
       sendButton.disabled = false;
