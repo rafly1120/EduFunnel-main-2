@@ -2667,12 +2667,60 @@ const N8N_WEBHOOK_URL =
 let assistantMessages = [];
 
 const ASSISTANT_SUGGESTIONS = [
+  "Berapa Instagram hari ini?",
   "Berapa calon mahasiswa yang tertarik?",
   "Di tahap mana paling banyak yang berhenti?",
   "Kanal mana yang menghasilkan konversi tertinggi?",
   "Berapa tingkat konversi penerimaan?",
   "Ringkas perjalanan calon mahasiswa"
 ];
+
+function getAssistantChannel(question) {
+  const text = question.toLowerCase();
+  if (text.includes("instagram") || text.includes("ig")) return "Instagram";
+  if (text.includes("google ads") || text.includes("google")) return "Google Ads";
+  if (text.includes("twitter") || text.includes("x")) return "Twitter/X";
+  if (text.includes("website")) return "Website";
+  return null;
+}
+
+function getTodayIsoDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date()).reduce(function (result, part) {
+    if (part.type !== "literal") result[part.type] = part.value;
+    return result;
+  }, {});
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function getLocalAssistantAnswer(question) {
+  const text = question.toLowerCase();
+  const channel = getAssistantChannel(question);
+  const asksToday = /hari ini|today|sekarang/.test(text);
+  const asksVisitors = /berapa|jumlah|banyak|tertarik|pengunjung|calon/.test(text);
+
+  if (channel && asksToday && asksVisitors) {
+    const today = getTodayIsoDate();
+    const rows = getDailyChannelTraffic().filter(item => item.date === today && item.channel === channel);
+    if (!rows.length) return `Belum ada catatan untuk ${channel} pada hari ini (${today}).`;
+    const visitors = rows.reduce((total, item) => total + Number(item.pengunjung || 0), 0);
+    return `${channel} memiliki ${visitors.toLocaleString("id-ID")} calon mahasiswa tertarik hari ini (${today}).`;
+  }
+
+  if (/hari ini|today|sekarang/.test(text) && asksVisitors) {
+    const today = getTodayIsoDate();
+    const rows = getDailyChannelTraffic().filter(item => item.date === today);
+    if (!rows.length) return `Belum ada catatan penerimaan untuk hari ini (${today}).`;
+    const total = rows.reduce((sum, item) => sum + Number(item.pengunjung || 0), 0);
+    return `Total semua kanal adalah ${total.toLocaleString("id-ID")} calon mahasiswa tertarik hari ini (${today}).`;
+  }
+
+  return null;
+}
 
 function renderAssistantDemo() {
   const filterText =
@@ -2771,6 +2819,18 @@ function renderAssistantDemo() {
     input.disabled = true;
     sendButton.textContent = "Menunggu...";
 
+    const localAnswer = getLocalAssistantAnswer(cleanQuestion);
+
+    if (localAnswer) {
+      assistantMessages.push({ role: "bot", text: localAnswer });
+      sendButton.disabled = false;
+      input.disabled = false;
+      sendButton.textContent = "Kirim";
+      paintMessages();
+      input.focus();
+      return;
+    }
+
     const typing = document.createElement("div");
     typing.className = "msg msg-bot";
     typing.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i></div>';
@@ -2807,11 +2867,19 @@ function renderAssistantDemo() {
         })
       };
 
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
       const response = await fetch(N8N_WEBHOOK_URL, {
   method: "POST",
   headers: { "Content-Type": "text/plain;charset=UTF-8" },
-  body: JSON.stringify(payload)
-});
+        body: JSON.stringify({
+          ...payload,
+          instruksi: "Jawab hanya berdasarkan data yang dikirim. Jika data tidak tersedia, katakan data tidak tersedia. Jangan membuat angka atau tanggal.",
+          dataTerbaru: payload.dataKanal
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
 
       if (!response.ok) {
         throw new Error("Webhook memberikan status " + response.status);
@@ -2829,7 +2897,7 @@ function renderAssistantDemo() {
       console.error("Gagal menghubungi asisten n8n:", error);
       assistantMessages.push({
         role: "bot",
-        text: "Maaf, asisten belum bisa dihubungi. Periksa URL webhook dan pengaturan n8n."
+        text: localAnswer || "n8n belum merespons. Tidak ada jawaban yang dibuat karena data tidak cukup untuk menjawab pertanyaan ini."
       });
     } finally {
       sendButton.disabled = false;
