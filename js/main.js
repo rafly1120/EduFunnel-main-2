@@ -2719,6 +2719,31 @@ function getLocalAssistantAnswer(question) {
     return `Total semua kanal adalah ${total.toLocaleString("id-ID")} calon mahasiswa tertarik hari ini (${today}).`;
   }
 
+  const metrics = getMetricsByRangeAndChannel(currentDateRange, currentChannel);
+  const summary = metrics.summary;
+
+  if (/calon mahasiswa.*tertarik|total.*tertarik|jumlah.*pengunjung|berapa.*tertarik/.test(text)) {
+    return `Ada ${Number(summary.total_pengunjung || 0).toLocaleString("id-ID")} calon mahasiswa tertarik pada periode ${getDateRangeLabel().toLowerCase()}.`;
+  }
+
+  if (/tingkat konversi|konversi penerimaan|conversion/.test(text)) {
+    return `Tingkat konversi penerimaan adalah ${formatConversionRate(metrics.conversion_rate)}% pada periode ${getDateRangeLabel().toLowerCase()}.`;
+  }
+
+  if (/tahap.*berhenti|paling banyak.*berhenti|drop.?off|berkurang/.test(text)) {
+    const highestDrop = getHighestDrop(getSummaryStages(summary));
+    return `Penurunan terbesar terjadi pada tahap ${highestDrop.label}, yaitu ${highestDrop.value.toLocaleString("id-ID")} calon mahasiswa (${highestDrop.percent.toFixed(1)}%).`;
+  }
+
+  if (/kanal.*(tertinggi|terbaik)|konversi.*kanal|kanal.*menghasilkan/.test(text)) {
+    const best = [...(metrics.sources || [])].sort((a, b) => Number(b.conversion_rate) - Number(a.conversion_rate))[0];
+    if (best) return `${channelLabel(best.name)} memiliki konversi tertinggi, yaitu ${formatConversionRate(best.conversion_rate)}%.`;
+  }
+
+  if (/ringkas|rangkum|summary|perjalanan/.test(text)) {
+    return `Ringkasan ${getDateRangeLabel().toLowerCase()}: ${Number(summary.total_pengunjung || 0).toLocaleString("id-ID")} tertarik, ${Number(summary.total_daftar || 0).toLocaleString("id-ID")} mendaftar, dan ${Number(summary.total_berkuliah || 0).toLocaleString("id-ID")} menjadi mahasiswa. Konversinya ${formatConversionRate(metrics.conversion_rate)}%.`;
+  }
+
   return null;
 }
 
