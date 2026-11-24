@@ -210,3 +210,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .atlas-process details[open] p { animation: atlas-reveal .22s ease-out; }
 }
+.auth-page, .auth-page .auth-card, #app > *, #app .channel-grid > *,
+#app .summary > *, #app .flow-ribbon, #app .flow-bars rect {
+  animation: none;
+}
+.auth-page .auth-icon { background: var(--text); color: var(--card); box-shadow: none; }
+.chart-box:has(.chart-values) { overflow: auto; }
+.chart-values { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
+.chart-values dd { margin: 0; font-variant-numeric: tabular-nums; }

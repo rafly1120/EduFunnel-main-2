@@ -614,10 +614,6 @@ async function fetchEduFunnelData() {
     activeDataSource = "SUPABASE";
     console.info("EduFunnel data source: SUPABASE");
 
-    setupNavigation();
-    setupFilters();
-
-    renderPage("overview");
   } catch (error) {
     activeDataSource = "supabase-error";
     console.error(
@@ -646,21 +642,15 @@ async function fetchEduFunnelData() {
       appData = fallbackData;
       activeDataSource = "json-fallback";
       console.warn("EduFunnel data source: JSON FALLBACK", fallbackData);
-      setupNavigation();
-      setupFilters();
-      renderPage("overview");
-      return;
     } catch (fallbackError) {
       console.error("Gagal mengambil fallback data:", fallbackError);
+      app.innerHTML = '<section class="empty-state"><h2>Data gagal dimuat</h2><p>Supabase dan data cadangan lokal belum tersedia.</p></section>';
+      return;
     }
-
-    app.innerHTML = `
-      <section class="empty-state">
-        <h2>Data gagal dimuat</h2>
-        <p>Supabase gagal dan data cadangan lokal tidak tersedia.</p>
-      </section>
-    `;
   }
+  setupNavigation();
+  setupFilters();
+  renderPage("overview");
 }
 
 /* ================= NAVIGATION ================= */
@@ -669,8 +659,7 @@ function setupNavigation() {
     item.onclick = function () {
       const page = item.dataset.page;
       if ((page === "input" || page === "users") && window.niskalaUserRole !== "admin") return;
-      setActiveMenu(page);
-      renderPage(page);
+      if (currentPage !== page) renderPage(page);
     };
   });
 }
@@ -1523,12 +1512,12 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
-  animatePageTransition();
   if ((page === "input" || page === "users") && currentUserProfile?.role !== "admin") {
     page = "overview";
     setActiveMenu(page);
   }
   currentPage = page;
+  setActiveMenu(page);
 
   if (monthlyChart) {
     monthlyChart.destroy();
@@ -1545,8 +1534,7 @@ function renderPage(page) {
   }
 
   if (page === "users") { renderNiskalaUsers(); return; }
-  // Kelola Data dirender oleh js/js/input-data.js.
-  if (page === "input") return;
+  if (page === "input") { window.renderNiskalaInput(); return; }
 
   if (page === "assistant") {
     renderAssistantDemo();
@@ -1558,21 +1546,12 @@ function renderPage(page) {
   if (page === "funnel") renderFunnelDepth();
   if (page === "table") renderDataTable();
 
-  runDashboardAnimations();
+  app.querySelectorAll(".bar-fill[data-width]").forEach(bar => {
+    bar.style.width = `${bar.dataset.width}%`;
+  });
   setupReportExport();
 }
 
-let pageTransitionTimer = null;
-function animatePageTransition() {
-  app.classList.remove("page-transitioning");
-  requestAnimationFrame(function () {
-    app.classList.add("page-transitioning");
-    clearTimeout(pageTransitionTimer);
-    pageTransitionTimer = setTimeout(function () {
-      app.classList.remove("page-transitioning");
-    }, 650);
-  });
-}
 
 function escapeNiskalaHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -1775,71 +1754,58 @@ function renderOverview() {
       ${loss === null ? "" : `<small>Turun ${loss.toFixed(1)}%</small>`}</button></li>`;
   }).join("");
   app.innerHTML = `
-    ${getDataNoticeMarkup()}
+    <div class="atlas-desk">
+      <header class="deskhead"><h1>Arus <em>penerimaan.</em></h1><span>${getDateRangeLabel()}</span></header>
+      <section class="analysis"><div class="metric"><span class="mono">KONVERSI AKHIR</span>
+        <strong>${getTotalConversionRate(metrics)}%</strong>
+        <p>${last.count.toLocaleString("id-ID")} dari ${first.toLocaleString("id-ID")} calon mahasiswa akhirnya berkuliah.</p></div>
+        <div class="flow" data-view="ribbon"><div class="flow-tools"><h2>Profil perjalanan</h2>
+          <div class="flow-switch" role="group" aria-label="Bentuk grafik">
+            <button type="button" data-view="ribbon" aria-pressed="true">Alur</button>
+            <button type="button" data-view="bars" aria-pressed="false">Batang</button>
+          </div></div>
+          <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+            <g class="flow-ribbon"><polygon points="${outline}"/>${lines}</g>
+            <g class="flow-bars">${columns}</g>
+            <line class="flow-guide" x1="60" x2="60" y1="0" y2="150"/></svg>
+          <ol class="stages" aria-label="Jumlah dan proporsi per tahap">${labels}</ol></div></section>
+      <div class="lower"><section class="ledger"><h2>Kontribusi kanal</h2>
+        <table><thead><tr><th>Kanal</th><th>Tertarik</th><th>Mahasiswa</th><th>Konversi</th></tr></thead>
+        <tbody>${filteredSources.map(source => `<tr><th scope="row">${escapeNiskalaHTML(channelLabel(source.name))}</th>
+          <td>${Number(source.pengunjung).toLocaleString("id-ID")}</td><td>${Number(source.berkuliah).toLocaleString("id-ID")}</td>
+          <td>${formatConversionRate(source.conversion_rate)}%</td></tr>`).join("")}</tbody></table></section>
+        <aside><div class="mono">TEMUAN UTAMA</div><h2>${highestDrop.label}</h2>
+        <p>Penurunan terbesar: ${highestDrop.value.toLocaleString("id-ID")} orang (${highestDrop.percent.toFixed(1)}%).</p>
+        <p>Kanal terbaik: <b>${escapeNiskalaHTML(channelLabel(bestSource.name))}</b> · ${formatConversionRate(bestSource.conversion_rate)}% konversi.</p>
+        ${getReportExportMarkup()}</aside></div>${getDataNoticeMarkup()}</div>`;
 
-    <section class="page-title">
-      <p>RINGKASAN PENERIMAAN</p>
-      <h1>Perjalanan Calon Mahasiswa</h1>
-      <span>Pantau ${getDateRangeLabel().toLowerCase()}: dari tertarik pada kampus sampai resmi menjadi mahasiswa.</span>
-    </section>
+  const flow = app.querySelector(".flow");
+  const chart = flow.querySelector("svg");
+  const guide = flow.querySelector(".flow-guide");
+  const choices = [...flow.querySelectorAll("[data-stage]")];
+  function selectStage(index) {
+    guide.style.transform = `translateX(${120 * index}px)`;
+    choices.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  }
+  choices.forEach((button, index) => {
+    button.addEventListener("focus", () => selectStage(index));
+    button.addEventListener("click", () => selectStage(index));
+    button.addEventListener("pointerenter", () => selectStage(index));
+  });
+  function inspectPoint(event) {
+    const bounds = chart.getBoundingClientRect();
+    const index = Math.floor((event.clientX - bounds.left) / bounds.width * stages.length);
+    selectStage(Math.max(0, Math.min(stages.length - 1, index)));
+  }
+  chart.addEventListener("pointermove", inspectPoint);
+  chart.addEventListener("pointerdown", inspectPoint);
+  const modes = [...flow.querySelectorAll(".flow-switch button")];
+  modes.forEach(button => button.addEventListener("click", () => {
+    flow.dataset.view = button.dataset.view;
+    modes.forEach(mode => mode.setAttribute("aria-pressed", String(mode === button)));
+  }));
+  selectStage(0);
 
-    <section class="summary summary-6">
-      ${stageCards}
-      <div class="summary-card highlight-card">
-        <h3>Tingkat Konversi</h3>
-        <p data-count-up data-value="${getTotalConversionRate(metrics)}" data-format="percent" data-decimals="2">${getTotalConversionRate(metrics)}%</p>
-        <small>Dari tertarik sampai menjadi mahasiswa</small>
-      </div>
-    </section>
-
-    <section class="dashboard-grid">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2>Corong Penerimaan</h2>
-            <span>Alur dari tertarik sampai menjadi mahasiswa</span>
-          </div>
-        </div>
-
-        <div id="overviewFunnel"></div>
-      </div>
-
-      <aside class="card insight-card">
-        <h2>Temuan Utama</h2>
-        <span class="insight-tag">Paling banyak berhenti</span>
-
-        <div class="insight-value" data-count-up data-value="${highestDrop.percent.toFixed(1)}" data-format="percent" data-decimals="1">${highestDrop.percent.toFixed(1)}%</div>
-
-        <p>
-          Calon mahasiswa paling banyak berhenti pada tahap
-          <strong>${highestDrop.label}</strong>.
-          Jumlah yang tidak lanjut: <strong data-count-up data-value="${highestDrop.value}">${highestDrop.value.toLocaleString("id-ID")}</strong> orang.
-        </p>
-
-        <hr />
-
-        <p>
-          Sumber terbaik:
-          <strong>${channelLabel(bestSource.name)}</strong>
-          dengan konversi ${formatConversionRate(bestSource.conversion_rate)}%.
-        </p>
-
-        ${getReportExportMarkup()}
-      </aside>
-    </section>
-
-    <section class="card">
-      <div class="section-header">
-        <div>
-          <h2>Perbandingan Sumber Informasi</h2>
-          <span>Dari mana calon mahasiswa mengetahui kampus</span>
-        </div>
-      </div>
-      <div class="source-list">${renderSourceBars(filteredSources)}</div>
-    </section>
-  `;
-
-  renderFunnelBars("overviewFunnel", stages);
 }
 
 /* ================= CHANNEL ANALYSIS ================= */
@@ -2137,19 +2103,7 @@ function getSmoothChartOptions() {
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: {
-      duration: 900,
-      easing: "easeOutQuart",
-      delay: function (context) {
-        if (context.type === "data" && context.chart.config.type === "bar") {
-          return context.dataIndex * 85 + context.datasetIndex * 110;
-        }
-        return 0;
-      },
-      animations: {
-        y: { from: function (context) { return context.chart.scales.y.getPixelForValue(0); } }
-      }
-    },
+    animation: false,
     hover: {
       mode: "nearest",
       intersect: true,
@@ -2197,23 +2151,20 @@ function getVisibleChannelNames() {
   });
 }
 
-function renderMonthlyChart() {
-  if (typeof Chart === "undefined") {
-    const chart = document.getElementById("monthlyChart");
-
-    if (chart) {
-      const chartMessage = document.createElement("div");
-      chartMessage.className = "empty-state";
-      chartMessage.innerHTML = `
-        <h2>Grafik belum tersedia</h2>
-        <p>Chart.js gagal dimuat. Data kanal tetap bisa dibaca.</p>
-      `;
-
-      chart.replaceWith(chartMessage);
-    }
-
-    return;
+function showChartValues(canvas, rows) {
+  const list = document.createElement("dl");
+  list.className = "chart-values";
+  for (const [label, value] of rows) {
+    const term = document.createElement("dt");
+    const count = document.createElement("dd");
+    term.textContent = label;
+    count.textContent = value;
+    list.append(term, count);
   }
+  canvas.replaceWith(list);
+}
+
+function renderMonthlyChart() {
 
   const monthlyData = getChartDataByDateRange();
   const visible = getVisibleChannelNames();
@@ -2229,7 +2180,14 @@ function renderMonthlyChart() {
     return visible.includes(series.name);
   });
 
-  const ctx = document.getElementById("monthlyChart").getContext("2d");
+  const canvas = document.getElementById("monthlyChart");
+  if (typeof Chart === "undefined") {
+    showChartValues(canvas, monthlyData.flatMap(point => channelSeries.map(series => [
+      point.month + " · " + channelLabel(series.name), Number(point[series.key] || 0).toLocaleString("id-ID")
+    ])));
+    return;
+  }
+  const ctx = canvas.getContext("2d");
 
   if (monthlyChart) {
     monthlyChart.destroy();
@@ -2260,7 +2218,14 @@ function renderMonthlyChart() {
 function renderSourceChart(sources) {
   const canvas = document.getElementById("sourceChart");
 
-  if (!canvas || typeof Chart === "undefined") return;
+  if (!canvas) return;
+  if (typeof Chart === "undefined") {
+    const total = sources.reduce((sum, source) => sum + Number(source.pengunjung), 0);
+    showChartValues(canvas, sources.map(source => [
+      channelLabel(source.name), formatConversionRate(total ? 100 * source.pengunjung / total : 0) + "%"
+    ]));
+    return;
+  }
 
   if (sourceChart) {
     sourceChart.destroy();
@@ -2285,7 +2250,7 @@ function renderSourceChart(sources) {
       responsive: true,
       maintainAspectRatio: false,
       cutout: "62%",
-      animation: { duration: 1200, easing: "easeOutQuart" },
+      animation: false,
       plugins: {
         legend: {
           position: "bottom",
@@ -2945,13 +2910,6 @@ document.querySelectorAll("[data-back-landing]").forEach((button) => {
   button.addEventListener("click", () => {
     showLandingPage();
 
-    const landing = document.getElementById("landingPage");
-    landing.classList.remove("page-enter");
-
-    requestAnimationFrame(() => {
-      landing.classList.add("page-enter");
-      setTimeout(() => landing.classList.remove("page-enter"), 500);
-    });
   });
 });
 
