@@ -15,6 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admissions-atlas.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -92,237 +93,30 @@
   </div>
 
   <!-- Halaman utama sebelum masuk -->
-  <section id="landingPage" class="landing-page">
-    <header class="landing-nav">
-      <a class="landing-brand" href="#landingPage">
-        <span class="landing-logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></span>
-        <span>Niskala<small>Analitik Penerimaan Kampus</small></span>
-      </a>
-
-      <nav class="landing-links" aria-label="Navigasi halaman">
-        <a href="#landingFeatures">Fitur</a>
-        <a href="#landingSteps">Cara kerja</a>
-        <a href="#landingPreview">Pratinjau</a>
-      </nav>
-
-      <div class="landing-actions">
-        <button type="button" class="landing-login" data-open-login>Masuk</button>
-        <button type="button" class="landing-cta" data-open-register>
-          Mulai Sekarang <span>↗</span>
-        </button>
-      </div>
+  <section id="landingPage" class="atlas-public">
+    <header class="mast">
+      <a class="wordmark" href="#landingPage"><i class="mark" aria-hidden="true"></i>Niskala</a>
+      <span class="mast-tag mono">ADMISSIONS ATLAS</span>
+      <nav aria-label="Navigasi halaman"><a href="#landingFeatures">Fitur</a><a href="#landingSteps">Cara kerja</a><a href="#landingPreview">Pratinjau</a></nav>
+      <button type="button" data-open-login>Masuk ↗</button><button type="button" data-open-register>Daftar</button>
     </header>
+    <main><section class="hero"><div class="intro"><div class="eyeline mono">PENERIMAAN MAHASISWA</div><h1>Baca arah<br><em>minat.</em></h1><p>Telusuri perjalanan calon mahasiswa, dari rasa ingin tahu pertama hingga memilih kampus.</p><button class="action" type="button" data-open-register>Jelajahi Niskala <b>↗</b></button> <a class="preview-link" href="#landingPreview">Pratinjau ↓</a></div>
+<figure class="plate" id="landingPreview"><canvas id="portal" aria-label="Ilustrasi lorong arsip berlapis yang berubah mengikuti tahap penerimaan"></canvas><figcaption class="mono"><span>ATLAS / LINTASAN</span><span id="plateCode"></span></figcaption></figure>
+<div class="scrub"><div><span class="mono">GESER TAHAP</span><strong id="stageName"></strong></div><label><span class="sr">Jelajahi lima tahap penerimaan</span><input id="stage" type="range" min="0" max="4" value="0" step="1"></label><output id="heroValue" for="stage"></output></div></section>
 
-    <main class="landing-main">
-      <section class="landing-hero">
-        <div class="landing-copy">
-          <span class="landing-eyebrow"><i></i> ANALITIK PENERIMAAN KAMPUS</span>
-          <h1>
-            Penerimaan mahasiswa,
-            <span>lebih jelas di setiap tahap.</span>
-          </h1>
-          <p>
-            Lihat tahapan penerimaan, temukan bagian yang perlu diperhatikan,
-            dan bandingkan sumber informasi kampus dalam satu dasbor.
-          </p>
-
-          <div class="landing-hero-actions">
-            <button type="button" class="landing-cta landing-cta-large" data-open-register>
-              Jelajahi Niskala <span>↗</span>
-            </button>
-            <a class="landing-secondary" href="#landingPreview">
-              Lihat pratinjau <span>↓</span>
-            </a>
-          </div>
-
-          <div class="landing-proof">
-            <span class="proof-dot"></span>
-            Pratinjau dasbor menggunakan data simulasi
-          </div>
-        </div>
-
-        <div class="landing-visual" id="landingPreview">
-          <div class="landing-glow"></div>
-
-          <div class="preview-window device-tablet" id="tiltPreview" aria-label="Pratinjau Niskala pada tablet">
-            <div class="preview-topbar">
-              <div class="preview-dots"><i></i><i></i><i></i></div>
-              <span>Niskala / Ringkasan</span>
-              <span class="preview-status">Data simulasi</span>
-            </div>
-
-            <div class="preview-body">
-              <aside class="preview-sidebar">
-                <strong><span class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></span> Niskala</strong>
-                <small class="preview-nav-active">▦ &nbsp; Ringkasan</small>
-                <small>⌁ &nbsp; Analisis Kanal</small>
-                <small>▽ &nbsp; Tahapan Penerimaan</small>
-                <small>✦ &nbsp; Asisten AI</small>
-              </aside>
-
-              <div class="preview-content">
-                <div class="preview-heading">
-                  <div>
-                    <small>RINGKASAN PENERIMAAN</small>
-                    <h2>Perjalanan Calon Mahasiswa</h2>
-                  </div>
-                  <span>7 Hari Terakhir⌄</span>
-                </div>
-
-                <div class="preview-metrics">
-                  <article><small>Tertarik</small><strong>593</strong><em>Calon mahasiswa</em></article>
-                  <article><small>Mendaftar</small><strong>581</strong><em>97,9% dari tertarik</em></article>
-                  <article><small>Menjadi Mahasiswa</small><strong>544</strong><em>Konversi 91,7%</em></article>
-                </div>
-
-                <div class="preview-analysis">
-                  <div class="preview-funnel">
-                    <div class="preview-section-title">
-                      Tahapan Penerimaan <small>Jumlah calon mahasiswa</small>
-                    </div>
-                    <div class="funnel-row"><span>Tertarik</span><i><b style="width:100%"></b></i><strong>593</strong></div>
-                    <div class="funnel-row"><span>Mendaftar</span><i><b style="width:88%"></b></i><strong>581</strong></div>
-                    <div class="funnel-row"><span>Mengikuti Tes</span><i><b style="width:76%"></b></i><strong>570</strong></div>
-                    <div class="funnel-row"><span>Daftar Ulang</span><i><b style="width:64%"></b></i><strong>565</strong></div>
-                    <div class="funnel-row"><span>Menjadi Mahasiswa</span><i><b style="width:52%"></b></i><strong>544</strong></div>
-                  </div>
-
-                  <div class="preview-insight">
-                    <div class="preview-chart-heading"><span>Aktivitas pendaftar</span><small>7 hari</small></div>
-                    <div class="preview-chart-bars" aria-label="Grafik aktivitas pendaftar contoh">
-                      <i style="--chart-height:38%"></i><i style="--chart-height:58%"></i>
-                      <i style="--chart-height:46%"></i><i style="--chart-height:76%"></i>
-                      <i style="--chart-height:63%"></i><i style="--chart-height:92%"></i>
-                      <i style="--chart-height:72%"></i>
-                    </div>
-                    <div class="preview-chart-legend"><span></span> Calon mahasiswa</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="responsive-phone" aria-label="Pratinjau Niskala pada ponsel">
-            <div class="phone-speaker"></div>
-            <div class="phone-screen">
-              <div class="phone-brand"><span class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></span> Niskala</div>
-              <small class="phone-kicker">RINGKASAN PMB</small>
-              <strong class="phone-title">Perjalanan calon mahasiswa</strong>
-              <div class="phone-stat"><small>Tertarik</small><b>593</b><span>+12% minggu ini</span></div>
-              <div class="phone-mini-chart" aria-hidden="true">
-                <i style="--chart-height:32%"></i><i style="--chart-height:56%"></i>
-                <i style="--chart-height:43%"></i><i style="--chart-height:78%"></i>
-                <i style="--chart-height:61%"></i><i style="--chart-height:92%"></i>
-              </div>
-              <div class="phone-stage"><span></span><span></span><span></span></div>
-            </div>
-            <div class="phone-home"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="landing-features" id="landingFeatures">
-        <div class="landing-section-heading">
-          <span>DIRANCANG UNTUK TIM KAMPUS</span>
-          <h2>Dari data penerimaan <em>menjadi gambaran yang jelas.</em></h2>
-        </div>
-
-        <div class="landing-feature-grid">
-          <article class="landing-feature">
-            <span class="feature-icon">▦</span>
-            <h3>Pantau tahapan</h3>
-            <p>Lihat jumlah calon mahasiswa dari tahap tertarik sampai resmi kuliah.</p>
-          </article>
-          <article class="landing-feature">
-            <span class="feature-icon feature-teal">⌁</span>
-            <h3>Bandingkan kanal</h3>
-            <p>Kenali sumber informasi yang membawa calon mahasiswa ke kampus.</p>
-          </article>
-          <article class="landing-feature">
-            <span class="feature-icon feature-purple">✦</span>
-            <h3>Baca temuan lebih cepat</h3>
-            <p>Gunakan ringkasan dan Asisten AI untuk memahami data yang tersedia.</p>
-          </article>
-          <article class="landing-feature">
-            <span class="feature-icon feature-teal">↗</span>
-            <h3>Lihat progres penerimaan</h3>
-            <p>Pahami perubahan jumlah pendaftar dari waktu ke waktu.</p>
-          </article>
-        </div>
-        <div class="landing-note-card">
-          <span class="landing-note-icon">✦</span>
-          <div><strong>Satu alur, satu gambaran.</strong><p>Niskala merangkum perjalanan calon mahasiswa dari awal tertarik sampai resmi kuliah.</p></div>
-        </div>
-      </section>
-
-      <section class="landing-steps" id="landingSteps">
-        <div>
-          <span class="landing-eyebrow">ALUR YANG SEDERHANA</span>
-          <h2>Data masuk. Perjalanan terlihat. Keputusan lebih terarah.</h2>
-        </div>
-        <div class="landing-step-list">
-          <article><b>01</b><div><strong>Masukkan data</strong><small>Catat perkembangan penerimaan mahasiswa.</small></div></article>
-          <article><b>02</b><div><strong>Pantau tahapan</strong><small>Bandingkan jumlah calon mahasiswa pada setiap tahap.</small></div></article>
-          <article><b>03</b><div><strong>Pahami hasilnya</strong><small>Temukan kanal dan tahapan yang perlu diperhatikan.</small></div></article>
-        </div>
-      </section>
-
-      <section class="landing-bottom-cta">
-        <span>Niskala · Penerimaan Mahasiswa</span>
-        <h2>Siap melihat perjalanan penerimaan dengan lebih jelas?</h2>
-        <button type="button" class="landing-cta landing-cta-large" data-open-register>
-          Mulai Sekarang <span>↗</span>
-        </button>
-      </section>
-    </main>
+      <section class="story" id="landingFeatures">
+      <div class="eyeline mono">FITUR / ANALISIS</div><div><h2>Di mana minat<br><em>terputus?</em></h2>
+      <p>Bandingkan kanal, telusuri perubahan jumlah calon mahasiswa, dan baca temuan bersama Asisten AI.</p>
+      <button class="action" type="button" data-open-login>Buka ruang analisis ↗</button></div></section>
+      <section class="story" id="landingSteps"><div class="eyeline mono">CARA KERJA</div><div><h2>Dari catatan<br><em>ke keputusan.</em></h2>
+      <p>Catat perkembangan penerimaan, bandingkan setiap tahap, lalu unduh laporan untuk tim kampus.</p>
+      <button class="action" type="button" data-open-register>Mulai sekarang ↗</button></div></section>
+      </main>
   </section>
 
   <!-- Halaman daftar -->
   <section id="registerPage" class="auth-page">
-    <div class="auth-hero">
-      <div class="blob blob-1"></div>
-      <div class="blob blob-2"></div>
-      <div class="blob blob-3"></div>
-
-      <div class="auth-brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></span>
-        <span>Niskala</span>
-      </div>
-
-      <div class="hero-copy">
-        <p class="hero-eyebrow">ANALITIK PENERIMAAN KAMPUS</p>
-        <h2>Pahami perjalanan calon mahasiswa.<span>Ambil keputusan lebih jelas.</span></h2>
-
-        <div class="auth-device-stage" aria-label="Pratinjau Niskala di tablet dan ponsel">
-          <div class="auth-tablet">
-            <div class="auth-tablet-camera"></div>
-            <div class="auth-tablet-screen">
-              <div class="device-topbar"><strong><i class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></i> Niskala</strong><span>Pratinjau penerimaan</span><b>•••</b></div>
-              <div class="device-dashboard">
-                <aside class="device-sidebar"><b>▦</b><b>⌁</b><b>▤</b><b>✦</b></aside>
-                <div class="device-main">
-                  <small>RINGKASAN PENERIMAAN</small>
-                  <h3>Perjalanan calon mahasiswa</h3>
-                  <div class="device-metrics"><div><span>Tertarik</span><b>593</b></div><div><span>Mendaftar</span><b>581</b></div><div><span>Menjadi mahasiswa</span><b>544</b></div></div>
-                  <div class="device-funnel"><strong>Tahapan penerimaan</strong><div><span>Tertarik</span><i><b style="width:96%"></b></i></div><div><span>Mendaftar</span><i><b style="width:82%"></b></i></div><div><span>Mengikuti tes</span><i><b style="width:68%"></b></i></div><div><span>Daftar ulang</span><i><b style="width:54%"></b></i></div></div>
-                </div>
-              </div>
-            </div>
-            <div class="auth-tablet-home"></div>
-          </div>
-          <div class="auth-phone">
-            <div class="auth-phone-screen">
-              <div class="phone-notch"></div>
-              <div class="phone-brand"><i class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></i> Niskala <span>•••</span></div>
-              <small>RINGKASAN PMB</small>
-              <h3>Halo, tim penerimaan</h3>
-              <div class="phone-total"><span>Calon mahasiswa tertarik</span><strong>593</strong><em>Data simulasi</em></div>
-              <div class="phone-progress"><span>Tahapan berjalan</span><i><b></b></i><small>Perjalanan penerimaan terpantau</small></div>
-              <div class="phone-bottom-nav"><b>⌂</b><b>▦</b><b>✦</b></div>
-            </div>
-        </div>
-      </div>
-    </div>
-
+    <header class="atlas-auth-head"><b>Niskala</b><small>ADMISSIONS ATLAS</small></header>
     <div class="auth-wrapper">
       <button type="button" class="auth-back" data-back-landing>
        ← Kembali ke halaman utama
@@ -365,51 +159,7 @@
 
   <!-- Halaman masuk -->
   <section id="loginPage" class="auth-page hidden">
-    <div class="auth-hero">
-      <div class="blob blob-1"></div>
-      <div class="blob blob-2"></div>
-      <div class="blob blob-3"></div>
-
-      <div class="auth-brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></span>
-        <span>Niskala</span>
-      </div>
-
-      <div class="hero-copy">
-        <p class="hero-eyebrow">ANALITIK PENERIMAAN KAMPUS</p>
-        <h2>Pahami perjalanan calon mahasiswa.<span>Ambil keputusan lebih jelas.</span></h2>
-
-        <div class="auth-device-stage" aria-label="Pratinjau Niskala di tablet dan ponsel">
-          <div class="auth-tablet">
-            <div class="auth-tablet-camera"></div>
-            <div class="auth-tablet-screen">
-              <div class="device-topbar"><strong><i class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></i> Niskala</strong><span>Pratinjau penerimaan</span><b>•••</b></div>
-              <div class="device-dashboard">
-                <aside class="device-sidebar"><b>▦</b><b>⌁</b><b>▤</b><b>✦</b></aside>
-                <div class="device-main">
-                  <small>RINGKASAN PENERIMAAN</small>
-                  <h3>Perjalanan calon mahasiswa</h3>
-                  <div class="device-metrics"><div><span>Tertarik</span><b>593</b></div><div><span>Mendaftar</span><b>581</b></div><div><span>Menjadi mahasiswa</span><b>544</b></div></div>
-                  <div class="device-funnel"><strong>Tahapan penerimaan</strong><div><span>Tertarik</span><i><b style="width:96%"></b></i></div><div><span>Mendaftar</span><i><b style="width:82%"></b></i></div><div><span>Mengikuti tes</span><i><b style="width:68%"></b></i></div><div><span>Daftar ulang</span><i><b style="width:54%"></b></i></div></div>
-                </div>
-              </div>
-            </div>
-            <div class="auth-tablet-home"></div>
-          </div>
-          <div class="auth-phone">
-            <div class="auth-phone-screen">
-              <div class="phone-notch"></div>
-              <div class="phone-brand"><i class="brand-symbol"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33V18a12 12 0 0 1 24 0v15M14 33V20m12 13V20M20 33v-9l5-5"/></svg></i> Niskala <span>•••</span></div>
-              <small>RINGKASAN PMB</small>
-              <h3>Halo, tim penerimaan</h3>
-              <div class="phone-total"><span>Calon mahasiswa tertarik</span><strong>593</strong><em>Data simulasi</em></div>
-              <div class="phone-progress"><span>Tahapan berjalan</span><i><b></b></i><small>Perjalanan penerimaan terpantau</small></div>
-              <div class="phone-bottom-nav"><b>⌂</b><b>▦</b><b>✦</b></div>
-            </div>
-        </div>
-      </div>
-    </div>
-
+    <header class="atlas-auth-head"><b>Niskala</b><small>ADMISSIONS ATLAS</small></header>
     <div class="auth-wrapper">
       <button type="button" class="auth-back" data-back-landing>
       ← Kembali ke halaman utama
@@ -494,10 +244,10 @@
       </div>
 
       <div class="sidebar-bottom">
-        <div class="sidebar-note">
-          <strong>Pantau tiap tahap</strong>
-          Temukan hambatan penerimaan lebih cepat.
-        </div>
+        <button type="button" id="railToggle" class="theme-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Ringkas navigasi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg>
+          <span>Ringkas navigasi</span>
+        </button>
 
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti tema terang atau gelap">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -519,14 +269,13 @@
 
         <div class="header-titles">
           <p class="greeting">Halo, tim penerimaan</p>
-          <h1>Niskala</h1>
           <span id="userRoleBadge" class="role-badge">Staf</span>
         </div>
 
         <div class="header-actions">
           <label class="search-box" for="searchInput">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="search" id="searchInput" placeholder="Cari sumber informasi..." autocomplete="off" />
+            <input type="search" id="searchInput" aria-label="Cari sumber informasi" placeholder="Cari sumber informasi..." autocomplete="off" />
           </label>
 
           <select id="channelFilter" aria-label="Filter kanal">
@@ -554,6 +303,7 @@
   <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
   <script src="js/data_funnel.js"></script>
+  <script src="js/atlas-art.js"></script>
   <script src="js/main.js"></script>
   <script src="js/js/input-data.js"></script>
 </body>

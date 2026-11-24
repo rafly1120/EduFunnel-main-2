@@ -1780,19 +1780,27 @@ function renderOverview() {
     return Number(b.conversion_rate) - Number(a.conversion_rate);
   })[0];
 
-  const stageCards = stages.map(function (stage, index) {
-    const share = first === 0 ? 0 : (stage.count / first) * 100;
-
-    return `
-      <div class="summary-card stage-card stage-${index + 1}">
-        <span class="stage-step">${index + 1}</span>
-        <h3>${stage.label}</h3>
-        <p data-count-up data-value="${stage.count}">${stage.count.toLocaleString("id-ID")}</p>
-        <small>${share.toFixed(1)}% dari yang tertarik</small>
-      </div>
-    `;
+  const last = stages[stages.length - 1];
+  const scale = Math.max(1, ...stages.map(stage => stage.count));
+  const contour = (fraction) => stages.map((stage, index) => {
+    const y = 75 + (fraction - 0.5) * 132 * stage.count / scale;
+    return [60 + index * 120, y].join(",");
+  });
+  const outline = [...contour(0), ...contour(1).reverse()].join(" ");
+  const lines = Array.from({length: 15}, (_, i) =>
+    `<polyline points="${contour((i + 1) / 16).join(" ")}"/>`).join("");
+  const columns = stages.map((stage, index) => {
+    const height = 132 * stage.count / scale;
+    return `<rect x="${34 + index * 120}" y="${145 - height}" width="52" height="${height}" rx="3"/>`;
   }).join("");
-
+  const labels = stages.map((stage, index) => {
+    const previous = stages[index - 1];
+    const share = first ? 100 * stage.count / first : 0;
+    const loss = previous && previous.count ? (1 - stage.count / previous.count) * 100 : null;
+    return `<li><button type="button" data-stage="${index}" aria-pressed="false"><span>${stage.label}</span><b>${stage.count.toLocaleString("id-ID")}</b>
+      <small>${share.toFixed(1)}% dari awal</small>
+      ${loss === null ? "" : `<small>Turun ${loss.toFixed(1)}%</small>`}</button></li>`;
+  }).join("");
   app.innerHTML = `
     ${getDataNoticeMarkup()}
 
@@ -1811,15 +1819,16 @@ function renderOverview() {
       </div>
     </section>
 
-    <section class="dashboard-grid overview-grid">
-      <div class="card overview-chart-card">
+    <section class="dashboard-grid">
+      <div class="card">
         <div class="section-header">
           <div>
-            <h2>Perjalanan Penerimaan</h2>
-            <span>Jumlah calon mahasiswa pada setiap tahap</span>
+            <h2>Corong Penerimaan</h2>
+            <span>Alur dari tertarik sampai menjadi mahasiswa</span>
           </div>
         </div>
-        <div class="chart-box overview-stage-chart"><canvas id="overviewStageChart" aria-label="Grafik batang tahapan penerimaan"></canvas></div>
+
+        <div id="overviewFunnel"></div>
       </div>
 
       <aside class="card insight-card">
@@ -1857,29 +1866,7 @@ function renderOverview() {
     </section>
   `;
 
-  renderOverviewStageChart(stages);
-}
-
-function renderOverviewStageChart(stages) {
-  const canvas = document.getElementById("overviewStageChart");
-  if (!canvas || typeof Chart === "undefined") return;
-  const colors = ["79, 70, 229", "124, 58, 237", "14, 165, 233", "20, 184, 166", "16, 185, 129"];
-  overviewStageChart = new Chart(canvas.getContext("2d"), {
-    type: "bar",
-    data: {
-      labels: stages.map(stage => stage.label),
-      datasets: [{
-        label: "Calon mahasiswa",
-        data: stages.map(stage => stage.count),
-        backgroundColor: colors.map(color => `rgba(${color}, .84)`),
-        hoverBackgroundColor: colors.map(color => `rgba(${color}, 1)`),
-        borderRadius: 9,
-        borderSkipped: false,
-        maxBarThickness: 54
-      }]
-    },
-    options: getSmoothChartOptions()
-  });
+  renderFunnelBars("overviewFunnel", stages);
 }
 
 /* ================= CHANNEL ANALYSIS ================= */
@@ -2614,6 +2601,16 @@ function setupUIShell() {
   const themeToggle = document.getElementById("themeToggle");
   const themeLabel = document.getElementById("themeLabel");
 
+  const railToggle = document.getElementById("railToggle");
+  railToggle.addEventListener("click", () => {
+    const collapsed = dashboardPage.classList.toggle("rail-collapsed");
+    railToggle.setAttribute("aria-expanded", String(!collapsed));
+    railToggle.setAttribute("aria-label", collapsed ? "Perluas navigasi" : "Ringkas navigasi");
+  });
+  sidebar.querySelectorAll(".menu-item, .logout-btn").forEach(button => {
+    button.title = button.textContent.trim();
+  });
+
   function closeSidebar() {
     if (sidebar) sidebar.classList.remove("open");
     if (backdrop) backdrop.classList.remove("show");
@@ -2640,10 +2637,10 @@ function setupUIShell() {
     }
   }
 
-  let savedTheme = "light";
+  let savedTheme = "dark";
 
   try {
-    savedTheme = localStorage.getItem("campusflow-theme") || "light";
+    savedTheme = localStorage.getItem("campusflow-theme") || "dark";
   } catch (error) {
     savedTheme = "light";
   }
