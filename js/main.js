@@ -2660,8 +2660,7 @@ function showToast(title, message) {
 /* ================= ASISTEN AI CAMPUSFLOW ================= */
 
 // URL Production n8n melalui tunnel ngrok. Terminal ngrok harus tetap aktif.
-const N8N_WEBHOOK_URL =
-  "https://petunia-immersion-gopher.ngrok-free.dev/webhook/campusflow-ai";
+const N8N_WEBHOOK_URL = "https://petunia-immersion-gopher.ngrok-free.dev/webhook/campusflow-ai";
 
 let assistantMessages = [];
 
